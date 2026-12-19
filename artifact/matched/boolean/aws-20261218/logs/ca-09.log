@@ -1,0 +1,15 @@
+binary name=c1a go=go1.24.4 gomaxprocs=1 shifts=aes256ctr ifma=true distribution=uniform-bits
+layout index=4
+config scheme=ab n=12800 slots=100 t=0 p=96 q=192 limbs=4 bound_target=60
+p 281474975296001 281474975232001
+q 281474975296001 281474975232001 281474973120001 281474972928001
+SETUP constants_s=0.000656151 keygen_s=0.025917564 encrypt_two_s=0.013676358 public_pairs=8 pairs_per_input=2
+instruction server=0 id=0 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=0 inner=0 resets=0 refresh=2 prep_s=0.000000000 eval_s=0.001708821
+instruction server=0 id=1 dd=9 switches=7 ct_share=18 outer=9 public_components=2 scalar_components=0 prep_scalings=0 inner=0 resets=0 refresh=9 prep_s=0.000000000 eval_s=0.008451574
+server id=0 total_s=0.011594197 release_s=0.000444490 audit_s=0.000986182
+rounding server=0 extra_shifts=0
+instruction server=1 id=0 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=0 inner=0 resets=0 refresh=2 prep_s=0.000000000 eval_s=0.001546061
+instruction server=1 id=1 dd=9 switches=7 ct_share=18 outer=9 public_components=2 scalar_components=0 prep_scalings=0 inner=0 resets=0 refresh=9 prep_s=0.000000000 eval_s=0.007822535
+server id=1 total_s=0.011385487 release_s=0.000435090 audit_s=0.001578351
+rounding server=1 extra_shifts=0
+verified tag_checks=10 coefficients=25600 slot_checks=100 modulus=1179649 peak_kib=27224 ok=1

@@ -1,0 +1,28 @@
+schedule weighted=true first_reverse_digits=1 again=false output_only=false
+data domain=unsigned mode=encrypted-pair
+plan op=private engine=blocked n=65536 bits=16 window=4 threshold=0 branches=4 blocks=[8] q_bits=1740 p_bits=884 t_bits=220 digits=[0 0 0 0 0 0 0 0] shared=true per_level=true reverse_digits=1 direct=true
+estimate switches=336 base_products=684 outer=716 public_components=6128 public_bytes=2006974464 input_bytes_per_slot=456576 target=180 certified_bits=180 approx_log2=-180.2398
+backend go=go1.24.4 gomaxprocs=1 shifts=aes256ctr ifma=true audit=true
+step=1 block=1 server=0 forward=false reset=false switches=0 outer=120 eval_s=2.097403918 prep_s=0.000000000
+step=1 block=1 server=1 forward=false reset=false switches=0 outer=120 eval_s=1.996767715 prep_s=0.000000000
+step=2 block=1 server=0 forward=false reset=false switches=0 outer=8 eval_s=1.907298017 prep_s=0.000000000
+step=2 block=1 server=1 forward=false reset=false switches=0 outer=8 eval_s=1.924666584 prep_s=0.000000000
+step=3 block=1 server=0 forward=false reset=false switches=0 outer=128 eval_s=2.621654026 prep_s=0.000000000
+step=3 block=1 server=1 forward=false reset=false switches=0 outer=128 eval_s=2.603851849 prep_s=0.000000000
+step=4 block=1 server=0 forward=false reset=false switches=0 outer=8 eval_s=2.066423357 prep_s=0.000000000
+step=4 block=1 server=1 forward=false reset=false switches=0 outer=8 eval_s=2.017406713 prep_s=0.000000000
+step=5 block=1 server=0 forward=false reset=false switches=0 outer=128 eval_s=2.610385273 prep_s=0.000000000
+step=5 block=1 server=1 forward=false reset=false switches=0 outer=128 eval_s=2.597953980 prep_s=0.000000000
+step=6 block=1 server=0 forward=false reset=false switches=0 outer=8 eval_s=2.274443356 prep_s=0.000000000
+step=6 block=1 server=1 forward=false reset=false switches=0 outer=8 eval_s=2.050908769 prep_s=0.000000000
+step=7 block=1 server=0 forward=false reset=false switches=0 outer=128 eval_s=2.759785290 prep_s=0.000000000
+step=7 block=1 server=1 forward=false reset=false switches=0 outer=128 eval_s=2.807215176 prep_s=0.000000000
+step=8 block=1 server=0 forward=false reset=true switches=336 outer=188 eval_s=15.662427752 prep_s=0.000000000
+step=8 block=1 server=1 forward=false reset=true switches=336 outer=188 eval_s=12.357033446 prep_s=0.000000000
+release number=1 server=0 time_s=0.038909231
+release number=1 server=1 time_s=0.038550982
+cost dd=1704 switches=336 ct_share=3408 outer=716 public_components=6128 scalar_components=0 prep_scalings=0 inner=784 resets=1 refresh=0 public_bytes=2006974464 units_per_server_B=62914560
+server id=0 evaluation_s=31.999820989 preparation_s=0.000000000 release_s=0.038909231
+server id=1 evaluation_s=28.355804232 preparation_s=0.000000000 release_s=0.038550982
+summary setup_s=12.798542828 constants_s=9.098000547 dealer_s=3.700542281 client_s=43.596128699 common_s=0.000000000 audit_s=3.967009756 us_per_slot=461.067852 wall_s=120.809713 peak_kib=31431652
+verified slots=65536 ones=32830 internal_tags=446 boundaries=67 modulus=257 ok=1

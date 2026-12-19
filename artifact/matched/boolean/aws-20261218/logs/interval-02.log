@@ -1,0 +1,11 @@
+binary name=interval-32 go=go1.24.4 gomaxprocs=1 shifts=aes256ctr ifma=true distribution=uniform-bits
+config scheme=interval-32 n=8192 slots=32 p=84 q=175 limbs=4
+primes p= [4398046150657 4398045708289] q= [4398046150657 4398045708289 35184371613697 70368743669761]
+SETUP constants_s=0.001908762 keygen_s=0.014824029 encrypt_two_s=0.005616793 public_pairs=7 pairs_per_input=2
+instruction server=0 id=0 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=0 inner=0 resets=0 refresh=2 prep_s=0.000000000 eval_s=0.000509311
+instruction server=0 id=1 dd=8 switches=6 ct_share=16 outer=8 public_components=0 scalar_components=2 prep_scalings=0 inner=0 resets=0 refresh=8 prep_s=0.000000000 eval_s=0.002783180
+server id=0 total_s=0.004013643 release_s=0.000137591 audit_s=0.000580541
+instruction server=1 id=0 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=0 inner=0 resets=0 refresh=2 prep_s=0.000000000 eval_s=0.000431220
+instruction server=1 id=1 dd=8 switches=6 ct_share=16 outer=8 public_components=0 scalar_components=2 prep_scalings=0 inner=0 resets=0 refresh=8 prep_s=0.000000000 eval_s=0.002373621
+server id=1 total_s=0.003587702 release_s=0.000140030 audit_s=0.000639841
+verified tag_checks=9 coefficients=16384 slot_checks=32 modulus=1179649 peak_kib=25684 ok=1

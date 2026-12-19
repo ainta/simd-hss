@@ -1,0 +1,14 @@
+backend go=go1.24.4 gomaxprocs=1 shifts=aes256ctr ifma=true tuned=false
+config scheme=interval n=65536 slots=128 t=0 p=270 q=540 limbs=10 bound_target=180
+p 18014398506729473 18014398505943041 18014398496243713 18014398495457281 18014398492704769
+q 18014398506729473 18014398505943041 18014398496243713 18014398495457281 18014398492704769 18014398492311553 18014398491918337 18014398487068673 18014398485495809 18014398484316161
+SETUP constants_s=0.033321140 keygen_s=0.279613835 encrypt_two_s=9.389332192 public_pairs=9 pairs_per_input=256
+instruction server=0 id=0 dd=10 switches=8 ct_share=20 outer=10 public_components=0 scalar_components=2 prep_scalings=254 inner=0 resets=0 refresh=10 prep_s=0.447534155 eval_s=0.148029704
+instruction server=0 id=1 dd=10 switches=8 ct_share=20 outer=10 public_components=0 scalar_components=2 prep_scalings=254 inner=0 resets=0 refresh=10 prep_s=0.870143654 eval_s=0.122865989
+server id=0 total_s=1.611861839 release_s=0.001366530 audit_s=0.021916996
+rounding server=0 extra_shifts=0
+instruction server=1 id=0 dd=10 switches=8 ct_share=20 outer=10 public_components=0 scalar_components=2 prep_scalings=254 inner=0 resets=0 refresh=10 prep_s=0.447475526 eval_s=0.120824198
+instruction server=1 id=1 dd=10 switches=8 ct_share=20 outer=10 public_components=0 scalar_components=2 prep_scalings=254 inner=0 resets=0 refresh=10 prep_s=0.544102175 eval_s=0.118639667
+server id=1 total_s=1.258352201 release_s=0.001268770 audit_s=0.026031285
+rounding server=1 extra_shifts=0
+verified tag_checks=20 coefficients=131072 slot_checks=128 modulus=257 peak_kib=5771756 ok=1

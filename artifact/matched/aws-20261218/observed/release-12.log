@@ -1,0 +1,16 @@
+schedule weighted=true first_reverse_digits=1 again=false output_only=true
+data domain=signed minimum=-3 maximum=3 distribution=uniform
+plan op=product engine=dense n=65536 bits=3 window=1 threshold=0 branches=1 blocks=[2] q_bits=1740 p_bits=869 t_bits=220 digits=[0 0] shared=true per_level=true reverse_digits=1 direct=true
+estimate switches=0 base_products=2 outer=4 public_components=0 public_bytes=91226112 input_bytes_per_slot=1856 target=180 certified_bits=200 approx_log2=-200.8301
+backend go=go1.24.4 gomaxprocs=1 shifts=aes256ctr ifma=true audit=true
+step=1 block=1 server=0 forward=false reset=false switches=0 outer=2 eval_s=0.058263877 prep_s=0.000000000
+step=1 block=1 server=1 forward=false reset=false switches=0 outer=2 eval_s=0.054970657 prep_s=0.000000000
+step=2 block=1 server=0 forward=false reset=false switches=0 outer=2 eval_s=0.058593848 prep_s=0.000000000
+step=2 block=1 server=1 forward=false reset=false switches=0 outer=2 eval_s=0.054632407 prep_s=0.000000000
+release number=1 server=0 time_s=0.015807045
+release number=1 server=1 time_s=0.014814375
+cost dd=4 switches=0 ct_share=8 outer=4 public_components=0 scalar_components=0 prep_scalings=0 inner=4 resets=0 refresh=0 public_bytes=91226112 units_per_server_B=15728640
+server id=0 evaluation_s=0.116857725 preparation_s=0.000000000 release_s=0.015807045
+server id=1 evaluation_s=0.109603064 preparation_s=0.000000000 release_s=0.014814375
+summary setup_s=0.419495047 constants_s=0.158514857 dealer_s=0.260980190 client_s=0.193679418 common_s=0.000000000 audit_s=0.040968222 us_per_slot=1.961382 wall_s=0.914818 peak_kib=640748
+verified slots=65536 ones=2614 internal_tags=2 boundaries=2 modulus=257 ok=1

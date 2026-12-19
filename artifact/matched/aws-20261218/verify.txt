@@ -1,0 +1,131 @@
+=== RUN   TestSplitFour
+--- PASS: TestSplitFour (0.01s)
+=== RUN   TestTiledCRT
+--- PASS: TestTiledCRT (0.06s)
+=== RUN   TestInputCoordinates
+--- PASS: TestInputCoordinates (0.10s)
+=== RUN   TestPrivateComparison
+--- PASS: TestPrivateComparison (0.70s)
+=== RUN   TestProgramContinuation
+--- PASS: TestProgramContinuation (0.62s)
+=== RUN   TestLogReference
+--- PASS: TestLogReference (1.18s)
+=== RUN   TestFloorBits
+--- PASS: TestFloorBits (0.00s)
+=== RUN   TestQueryIndependentSchedule
+--- PASS: TestQueryIndependentSchedule (0.17s)
+=== RUN   TestTunedTensorKernels
+--- PASS: TestTunedTensorKernels (0.06s)
+=== RUN   TestTerminalReduction
+--- PASS: TestTerminalReduction (0.15s)
+=== RUN   TestDenseProfile
+    benchmark_test.go:10: manual profile
+--- SKIP: TestDenseProfile (0.00s)
+=== RUN   TestFFT
+--- PASS: TestFFT (0.17s)
+=== RUN   TestCRT
+--- PASS: TestCRT (0.02s)
+=== RUN   TestRound
+--- PASS: TestRound (0.00s)
+=== RUN   TestProjectors
+    core_test.go:168: m=81 tested 54 basis elements, 54 coefficients, 13 rotations
+    core_test.go:168: m=25 tested 20 basis elements, 19 coefficients, 7 rotations
+    core_test.go:168: m=49 tested 42 basis elements, 42 coefficients, 11 rotations
+--- PASS: TestProjectors (0.01s)
+=== RUN   TestGaussian
+--- PASS: TestGaussian (0.00s)
+=== RUN   TestSchedule
+--- PASS: TestSchedule (0.00s)
+=== RUN   TestConnectorAndRadix
+--- PASS: TestConnectorAndRadix (0.02s)
+=== RUN   TestResidueLift
+--- PASS: TestResidueLift (0.00s)
+=== RUN   TestDenseVariants
+config scheme=fused n=256 slots=256 t=220 p=869 q=1740 limbs=29 bound_target=180
+t 36028797014376449 36028797013327873 36028797010444289 36028797005856769
+p 36028797014376449 36028797013327873 36028797010444289 36028797005856769 576460752300015617 576460752298835969 576460752298180609 576460752289923073 576460752289529857 576460752289005569 576460752286253057 576460752284418049 576460752279306241 576460752273801217 576460752272228353
+q 1152921504606584833 1152921504598720513 1152921504597016577 1152921504595968001 1152921504592822273 1152921504592429057 1152921504589938689 1152921504586530817 1152921504583647233 1152921504581419009 1152921504580894721 1152921504578666497 1152921504578273281 1152921504577748993 1152921504577486849 1152921504570802177 1152921504570277889 1152921504568836097 1152921504568442881 1152921504565559297 1152921504565166081 1152921504563724289 1152921504563331073 1152921504559267841 1152921504556515329 1152921504555466753 1152921504555073537 1152921504554156033 1152921504552583169
+SETUP constants_s=0.007174302 keygen_s=0.016078865 encrypt_two_s=0.000639380 public_pairs=64 pairs_per_input=1
+matrix id=2 baby=15 giant=2
+matrix id=3 baby=2 giant=8
+instruction server=0 id=0 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=18 inner=2 resets=0 refresh=0 prep_s=0.002076350 eval_s=0.000750711
+instruction server=0 id=1 dd=41 switches=39 ct_share=82 outer=49 public_components=272 scalar_components=12 prep_scalings=18 inner=44 resets=1 refresh=0 prep_s=0.001898451 eval_s=0.018293718
+server id=0 total_s=0.023432437 release_s=0.000147970 audit_s=0.000262636
+instruction server=1 id=0 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=18 inner=2 resets=0 refresh=0 prep_s=0.001892730 eval_s=0.000730029
+instruction server=1 id=1 dd=41 switches=39 ct_share=82 outer=49 public_components=272 scalar_components=12 prep_scalings=18 inner=44 resets=1 refresh=0 prep_s=0.001896610 eval_s=0.017933781
+server id=1 total_s=0.022887457 release_s=0.000153120 audit_s=0.000278917
+verified tag_checks=47 coefficients=512 slot_checks=256 modulus=257 peak_kib=35424 ok=1
+config scheme=terminal n=256 slots=256 t=220 p=869 q=1740 limbs=29 bound_target=180
+t 36028797014376449 36028797013327873 36028797010444289 36028797005856769
+p 36028797014376449 36028797013327873 36028797010444289 36028797005856769 576460752300015617 576460752298835969 576460752298180609 576460752289923073 576460752289529857 576460752289005569 576460752286253057 576460752284418049 576460752279306241 576460752273801217 576460752272228353
+q 1152921504606584833 1152921504598720513 1152921504597016577 1152921504595968001 1152921504592822273 1152921504592429057 1152921504589938689 1152921504586530817 1152921504583647233 1152921504581419009 1152921504580894721 1152921504578666497 1152921504578273281 1152921504577748993 1152921504577486849 1152921504570802177 1152921504570277889 1152921504568836097 1152921504568442881 1152921504565559297 1152921504565166081 1152921504563724289 1152921504563331073 1152921504559267841 1152921504556515329 1152921504555466753 1152921504555073537 1152921504554156033 1152921504552583169
+SETUP constants_s=0.006176272 keygen_s=0.009906673 encrypt_two_s=0.000549110 public_pairs=37 pairs_per_input=1
+instruction server=0 id=0 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=18 inner=2 resets=0 refresh=0 prep_s=0.002090131 eval_s=0.000734750
+instruction server=0 id=1 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=18 inner=2 resets=0 refresh=0 prep_s=0.001897721 eval_s=0.000739849
+server id=0 total_s=0.005561172 release_s=0.000056211 audit_s=0.000039900
+instruction server=1 id=0 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=18 inner=2 resets=0 refresh=0 prep_s=0.001896970 eval_s=0.000718282
+instruction server=1 id=1 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=18 inner=2 resets=0 refresh=0 prep_s=0.001916180 eval_s=0.000724681
+server id=1 total_s=0.005335872 release_s=0.000056890 audit_s=0.000020470
+verified tag_checks=2 coefficients=512 slot_checks=256 modulus=257 peak_kib=35424 ok=1
+config scheme=residue128 n=256 slots=256 t=168 p=420 q=855 limbs=15 bound_target=128
+t 4398044938241 4398043496449 4398042972161 4398042513409
+p 1152921504606584833 1152921504598720513 1152921504597016577 1152921504595968001 1152921504595640321 1152921504593412097 1152921504592822273
+q 144115188075593729 144115188075134977 144115188070809601 144115188070023169 144115188068319233 144115188068253697 144115188067729409 144115188066091009 144115188065959937 144115188065566721 144115188063338497 144115188062814209 144115188062617601 144115188061634561 144115188059865089
+SETUP constants_s=0.007686753 keygen_s=0.020274657 encrypt_two_s=0.001941960 public_pairs=159 pairs_per_input=4
+matrix id=0 baby=4 giant=4
+matrix id=1 baby=5 giant=6
+matrix id=2 baby=5 giant=6
+matrix id=3 baby=4 giant=4
+instruction server=0 id=0 dd=84 switches=76 ct_share=168 outer=100 public_components=368 scalar_components=0 prep_scalings=84 inner=104 resets=1 refresh=0 prep_s=0.002806991 eval_s=0.018184642
+instruction server=0 id=1 dd=160 switches=152 ct_share=320 outer=176 public_components=736 scalar_components=0 prep_scalings=84 inner=200 resets=1 refresh=0 prep_s=0.002696641 eval_s=0.033151311
+server id=0 total_s=0.057621438 release_s=0.000079780 audit_s=0.000699562
+instruction server=0 id=2 dd=160 switches=152 ct_share=320 outer=176 public_components=736 scalar_components=0 prep_scalings=84 inner=200 resets=1 refresh=0 prep_s=0.002728591 eval_s=0.033376242
+continuation id=0 total_s=0.036641501 release_s=0.000079610 audit_s=0.000455408
+instruction server=1 id=0 dd=84 switches=76 ct_share=168 outer=100 public_components=368 scalar_components=0 prep_scalings=84 inner=104 resets=1 refresh=0 prep_s=0.002713310 eval_s=0.017987193
+instruction server=1 id=1 dd=160 switches=152 ct_share=320 outer=176 public_components=736 scalar_components=0 prep_scalings=84 inner=200 resets=1 refresh=0 prep_s=0.002717371 eval_s=0.032824435
+server id=1 total_s=0.057136517 release_s=0.000077620 audit_s=0.000814128
+instruction server=1 id=2 dd=160 switches=152 ct_share=320 outer=176 public_components=736 scalar_components=0 prep_scalings=84 inner=200 resets=1 refresh=0 prep_s=0.002716910 eval_s=0.032805201
+continuation id=1 total_s=0.036144001 release_s=0.000077700 audit_s=0.000542720
+verified tag_checks=438 coefficients=768 slot_checks=512 modulus=257 peak_kib=35424 ok=1
+config scheme=residue180 n=256 slots=256 t=217 p=420 q=855 limbs=15 bound_target=180
+t 2147352577 2146959361 2146041857 2145976321 2144796673 2144468993 2144010241
+p 1152921504606584833 1152921504598720513 1152921504597016577 1152921504595968001 1152921504595640321 1152921504593412097 1152921504592822273
+q 144115188075593729 144115188075134977 144115188070809601 144115188070023169 144115188068319233 144115188068253697 144115188067729409 144115188066091009 144115188065959937 144115188065566721 144115188063338497 144115188062814209 144115188062617601 144115188061634561 144115188059865089
+SETUP constants_s=0.011543224 keygen_s=0.023487057 encrypt_two_s=0.003418221 public_pairs=186 pairs_per_input=7
+matrix id=0 baby=4 giant=4
+matrix id=1 baby=5 giant=6
+matrix id=2 baby=5 giant=6
+matrix id=3 baby=4 giant=4
+instruction server=0 id=0 dd=147 switches=133 ct_share=294 outer=175 public_components=644 scalar_components=0 prep_scalings=210 inner=182 resets=1 refresh=0 prep_s=0.006023082 eval_s=0.032061566
+instruction server=0 id=1 dd=280 switches=266 ct_share=560 outer=308 public_components=1288 scalar_components=0 prep_scalings=210 inner=350 resets=1 refresh=0 prep_s=0.006062239 eval_s=0.058130703
+server id=0 total_s=0.103546401 release_s=0.000081470 audit_s=0.001184563
+instruction server=0 id=2 dd=280 switches=266 ct_share=560 outer=308 public_components=1288 scalar_components=0 prep_scalings=210 inner=350 resets=1 refresh=0 prep_s=0.006345913 eval_s=0.058386904
+continuation id=0 total_s=0.065627810 release_s=0.000081340 audit_s=0.000811803
+instruction server=1 id=0 dd=147 switches=133 ct_share=294 outer=175 public_components=644 scalar_components=0 prep_scalings=210 inner=182 resets=1 refresh=0 prep_s=0.006027134 eval_s=0.031835994
+instruction server=1 id=1 dd=280 switches=266 ct_share=560 outer=308 public_components=1288 scalar_components=0 prep_scalings=210 inner=350 resets=1 refresh=0 prep_s=0.006150832 eval_s=0.057570646
+server id=1 total_s=0.103237841 release_s=0.000080940 audit_s=0.001569505
+instruction server=1 id=2 dd=280 switches=266 ct_share=560 outer=308 public_components=1288 scalar_components=0 prep_scalings=210 inner=350 resets=1 refresh=0 prep_s=0.005852853 eval_s=0.057937334
+continuation id=1 total_s=0.064933040 release_s=0.000082260 audit_s=0.001058492
+verified tag_checks=762 coefficients=768 slot_checks=512 modulus=257 peak_kib=45612 ok=1
+--- PASS: TestDenseVariants (0.69s)
+=== RUN   TestCRTGadget
+--- PASS: TestCRTGadget (0.02s)
+=== RUN   TestIFMA
+--- PASS: TestIFMA (0.04s)
+=== RUN   TestFusedDot
+--- PASS: TestFusedDot (0.00s)
+=== RUN   TestWideCRT
+--- PASS: TestWideCRT (0.05s)
+=== RUN   TestIFMANTT
+--- PASS: TestIFMANTT (0.16s)
+=== RUN   TestTiledMatrix
+--- PASS: TestTiledMatrix (0.05s)
+=== RUN   TestIFMAMixed
+--- PASS: TestIFMAMixed (0.01s)
+=== RUN   TestProgramPlans
+--- PASS: TestProgramPlans (0.15s)
+=== RUN   TestProgramInputs
+--- PASS: TestProgramInputs (0.00s)
+=== RUN   TestEncryptedPrograms
+--- PASS: TestEncryptedPrograms (0.58s)
+PASS

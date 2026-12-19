@@ -1,0 +1,21 @@
+backend go=go1.24.4 gomaxprocs=1 shifts=blake2xb
+config scheme=residue180 n=32768 slots=32768 t=217 p=420 q=855 limbs=15 bound_target=180
+t 2147352577 2146959361 2146041857 2145976321 2144796673 2144468993 2144010241
+p 1152921504606584833 1152921504598720513 1152921504597016577 1152921504595968001 1152921504595640321 1152921504593412097 1152921504592822273
+q 144115188075593729 144115188075134977 144115188070809601 144115188070023169 144115188068319233 144115188068253697 144115188067729409 144115188066091009 144115188065959937 144115188065566721 144115188063338497 144115188062814209 144115188062617601 144115188061634561 144115188059865089
+SETUP constants_s=18.097035218 keygen_s=8.521401458 encrypt_two_s=0.355573629 public_pairs=411 pairs_per_input=7
+matrix id=0 baby=16 giant=16
+matrix id=1 baby=16 giant=16
+matrix id=2 baby=16 giant=16
+matrix id=3 baby=16 giant=16
+instruction server=0 id=0 dd=462 switches=448 ct_share=924 outer=574 public_components=7140 scalar_components=0 prep_scalings=210 inner=490 resets=1 refresh=0 prep_s=1.469640268 eval_s=24.482345361
+instruction server=0 id=1 dd=910 switches=896 ct_share=1820 outer=1022 public_components=14280 scalar_components=0 prep_scalings=210 inner=966 resets=1 refresh=0 prep_s=1.467731440 eval_s=45.093212236
+server id=0 total_s=72.903547291 release_s=0.017493920 audit_s=0.373118957
+instruction server=0 id=2 dd=910 switches=896 ct_share=1820 outer=1022 public_components=14280 scalar_components=0 prep_scalings=210 inner=966 resets=1 refresh=0 prep_s=1.480626099 eval_s=44.949972104
+continuation id=0 total_s=46.704875452 release_s=0.017176880 audit_s=0.257097029
+instruction server=1 id=0 dd=462 switches=448 ct_share=924 outer=574 public_components=7140 scalar_components=0 prep_scalings=210 inner=490 resets=1 refresh=0 prep_s=1.473212739 eval_s=24.302435762
+instruction server=1 id=1 dd=910 switches=896 ct_share=1820 outer=1022 public_components=14280 scalar_components=0 prep_scalings=210 inner=966 resets=1 refresh=0 prep_s=1.412025002 eval_s=42.776668558
+server id=1 total_s=70.842667910 release_s=0.017234189 audit_s=0.861085978
+instruction server=1 id=2 dd=910 switches=896 ct_share=1820 outer=1022 public_components=14280 scalar_components=0 prep_scalings=210 inner=966 resets=1 refresh=0 prep_s=1.464945061 eval_s=44.701589592
+continuation id=1 total_s=46.783567330 release_s=0.017534050 audit_s=0.599495827
+verified tag_checks=2337 coefficients=98304 slot_checks=65536 modulus=257 peak_kib=21886572 ok=1

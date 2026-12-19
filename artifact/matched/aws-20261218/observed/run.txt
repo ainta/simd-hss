@@ -1,0 +1,4 @@
+sha256=e1cc3212dbd6dce3f6eed02e08c94f8d2a4c16584d60a3d65dbfbc218208bdd6
+core=4
+platform=Linux 7.0.0-1021-aws x86_64
+GOMAXPROCS=1 GOGC=30 GOMEMLIMIT=36GiB

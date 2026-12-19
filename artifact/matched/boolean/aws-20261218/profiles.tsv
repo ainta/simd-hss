@@ -1,0 +1,10 @@
+id	arguments
+bks	bks
+interval	interval-32
+ca	c1a 48 4 4
+cb	c1b 48 4 4
+paired	paired 48 4 4
+tensor	c2 51 4 2
+fixed	fixed-staged 15 84 60 7 60 14 2 2 2 3 6 5 10
+leveled	leveled-staged 15 84 60 7 60 14 2 2 2 3 6 5 10
+crt	crt 14 2 2 2

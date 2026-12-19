@@ -1,0 +1,14 @@
+binary name=crt go=go1.24.4 gomaxprocs=1 shifts=aes256ctr ifma=true distribution=uniform-bits
+step=1 server=0 forward=false reset=false dd=2 switches=0 outer=2 public_components=0 eval_s=0.001641821
+step=1 server=1 forward=false reset=false dd=2 switches=0 outer=2 public_components=0 eval_s=0.001253401
+step=2 server=0 forward=false reset=false dd=2 switches=0 outer=2 public_components=0 eval_s=0.001195161
+release number=1 server=0 time_s=0.000170710
+step=2 server=1 forward=false reset=false dd=2 switches=0 outer=2 public_components=0 eval_s=0.001202301
+release number=1 server=1 time_s=0.000180280
+config scheme=crt n=16384 slots=16384 degree=2 p=141 q=261 limbs=5
+primes p= [1179649 1152921504606748673 1152921504606683137] q= [1179649 1152921504606748673 1152921504606683137 1152921504606584833 1152921504605962241]
+SETUP constants_s=0.005270013 keygen_s=0.010382006 encrypt_all_s=0.014503978 public_pairs=1 pairs_per_input=2
+server id=0 evaluation_s=0.002836982 release_s=0.000170710
+server id=1 evaluation_s=0.002455702 release_s=0.000180280
+memory overall_s=0.022737483 peak_kib=28760
+verified slots=16384 ones=4116 internal_tags=2 boundaries=2 modulus=1179649 ok=1

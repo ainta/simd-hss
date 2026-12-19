@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Full-density SIMD for HSS · Benchmark explorer</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f6f5ee;--ink:#172e30;--grey:#526764;--rule:#cdd5cb;--main:#006e60;--contrast:#405d88;--ochre:#ab5524;--mono:ui-monospace,'DejaVu Sans Mono',monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:auto;padding:32px 42px 48px}
+header,.between,nav,.tags{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-bottom:1px solid var(--ink);padding:0 0 13px}
+.kicker,header,.ticks{font:600 11px/1.5 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:11px}
+.brand svg{color:var(--main)}
+h1,h2,h3{font:normal 42px/1.15 Georgia,'DejaVu Serif',serif;letter-spacing:-1px;margin:26px 0 10px}
+h2{font-size:27px;margin:0 0 9px}
+h3{font-size:22px}
+p{margin:0}
+small,.small{font-size:13px}
+.muted,small{color:var(--grey)}
+.sub{max-width:825px;color:var(--grey)}
+nav{justify-content:start;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin:20px 0 24px}
+button,select{font:inherit;color:inherit;cursor:pointer;background:transparent;border:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c87941;outline-offset:2px}
+nav button{font-size:14px;color:var(--grey);padding:11px 14px 10px;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{font-weight:650;color:var(--main);border-color:currentColor}
+nav button:hover{color:var(--main)}
+select{font-size:14px;border:1px solid #85928d;background:#fffef8;border-radius:5px;padding:10px 26px 10px 12px}
+.metric{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.agenda{min-height:51px;max-width:795px;margin-bottom:17px}
+.chart{background:#fffef9;border:1px solid var(--rule);border-radius:7px;overflow:hidden}
+.row{width:100%;display:grid;grid-template-columns:217px 78px 1fr 114px 86px;align-items:center;gap:13px;text-align:right;font-size:14px;line-height:1.3;padding:12px 16px;border-bottom:1px solid #e5e8df}
+.row>:first-child{text-align:left}
+.row:last-child{border-bottom:none}
+.row[aria-pressed=true]{background:#e5f3ec}
+.row[aria-pressed=true] .label{font-weight:670}
+button.row:hover{background:#ecf0ea}
+button.row:focus-visible{outline-offset:-3px}
+.row.ticks{font-weight:normal;font-size:11px;color:var(--grey);letter-spacing:.5px}
+.row.ticks span:nth-child(4),.stat .kicker{text-transform:none}
+.track{background:repeating-linear-gradient(to right,#ecf0e8 0 1px,transparent 1px 25%);height:19px;display:flex;align-items:center}
+.fill{background:var(--main);height:12px;min-width:1px}
+.tensor{background:var(--contrast)}
+.other{background:var(--ochre)}
+.ratio{color:var(--grey)}
+.tags{justify-content:flex-start;gap:20px;flex-wrap:wrap;font-size:12px;margin-top:13px;color:var(--grey)}
+.tags span{display:inline-flex;align-items:center;gap:6px}
+.tags i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.tags .tip{margin-left:auto}
+.panel{padding:23px 0 5px}
+.panel h3{margin:0}
+.dynamic{font:15px/1.5 system-ui,Arial,sans-serif;margin:12px 0 16px}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:21px 0 18px}
+.stat{border-top:1px solid var(--rule);padding-top:9px}
+.stat strong{font-size:23px;letter-spacing:-.7px;font-weight:570;display:block;margin:3px 0 2px}
+.stat .kicker{letter-spacing:.45px;color:var(--grey)}
+footer{border-top:1px solid var(--ink);margin-top:23px;padding-top:15px;color:var(--grey);font-size:13px}
+footer p+p{margin-top:7px}
+a{color:var(--main);text-underline-offset:3px}
+.control{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin:20px 0}
+.control label{display:flex;flex-direction:column;gap:13px}
+label b{font-family:var(--mono);font-size:16px}
+input[type=range]{width:100%;accent-color:var(--main)}
+#depthchart{position:relative}
+#depthchart svg{display:block;width:100%;max-height:310px}
+#depthchart text{font:13px system-ui,sans-serif;fill:var(--grey)}
+sup{font-size:.7em}
+[hidden]{display:none!important}
+@media(max-width:850px){
+main{padding:20px 21px}
+.between{align-items:flex-start;flex-direction:column}
+.row{grid-template-columns:182px 61px 1fr 90px 61px;gap:9px;padding:12px;font-size:13px}
+.statgrid{grid-template-columns:1fr 1fr;gap:15px}
+.stat strong{font-size:21px}
+nav button{padding:8px 9px}
+h1{font-size:33px}
+.agenda{margin:12px 0 20px;min-height:0}
+.tags .tip{margin-left:0;width:100%}
+}
+@media(max-width:625px){
+main{padding:15px}
+header,.kicker{letter-spacing:0.4px;font-size:10px}
+h2{font-size:24px}
+h1{font-size:30px;margin:20px 0 12px}
+header{gap:7px}
+header .place{max-width:115px;text-align:right}
+nav{margin-top:14px;gap:4px}
+nav button{padding:8px 3px;font-size:13px;width:calc(50% - 3px);border-radius:4px;background:#eaece4;border:0}
+nav button[aria-pressed=true]{background:var(--main);color:white}
+.metric{width:100%;justify-content:space-between}
+select{padding:9px;max-width:82%}
+.row{grid-template-columns:minmax(0,1fr) 67px 52px;gap:4px 7px;padding:10px}
+.row .track{grid-column:1/-1;grid-row:2;height:9px}
+.row .fill{height:7px}
+.slots{display:none}
+.row .ratio{font-size:12px}
+.row.ticks{font-size:10px}
+.ticks .scale{display:none}
+.tags{gap:10px 16px}
+.statgrid{gap:10px}
+.stat strong{font-size:19px}
+.control{grid-template-columns:1fr}
+#depthchart text{font-size:17px}
+}
+</style>
+<main>
+<header>
+  <div class="brand">
+  <svg aria-hidden="true" width="29" height="24" viewBox="0 0 29 24" fill="currentColor">
+    <path d="M0 2h5v20H0zM8 2h5v9H8zM8 13h5v9H8zM16 2h5v5h-5zM16 9h5v6h-5zM16 17h5v5h-5zM24 2h5v20h-5z"/>
+  </svg>Homomorphic secret sharing</div>
+  <span class="place">18 Dec 2026 &nbsp;·&nbsp; Sunghyeon Jo</span>
+</header>
+<h1>Full-density SIMD for HSS</h1>
+<p class="sub">Compare CPU time per occupied slot with the cost of a whole batch. The four views use different operations and keep their timing boundaries separate.</p>
+<nav aria-label="Experiment">
+<button data-view="memory" aria-pressed="true">Memory product</button>
+<button data-view="initial">First product</button>
+<button data-view="words">16-bit comparison</button>
+<button data-view="theory">Switch depth</button>
+</nav>
+<section id="measure">
+<div class="between"><h2 id="question"></h2>
+<label class="metric"><span class="kicker">Metric</span><select id="metric" aria-label="Metric"></select></label></div>
+<p class="agenda sub" id="scope"></p>
+<div id="rows" class="chart" aria-label="Cost by implementation"></div>
+<div class="tags">
+ <span><i class="fill"></i>Full density</span><span id="tensorKey"><i class="tensor"></i>Tensor</span><span id="otherKey"><i class="other"></i>Interval</span>
+ <span class="tip">Select a row to make it the denominator. Shorter bars cost less.</span>
+</div>
+<section class="panel" aria-live="polite">
+<div class="between"><h3 id="detailHeading"></h3><small id="trialCount"></small></div>
+<div class="statgrid" id="detail"></div>
+<p class="small muted" id="note"></p>
+</section>
+</section>
+<section id="theory" hidden>
+<h2>How much can one switch layer do?</h2>
+<p class="sub">A full-density product starts and ends in authenticated coefficient memory. For one change of basis, choose the ring degree and the number of successive layers. Each layer here changes to an independent tag key.</p>
+<div class="control">
+<label>Ring degree <b id="sizeLabel"></b><input id="logN" type="range" min="4" max="24" value="16"></label>
+<label>Switch layers per direction <b id="depthLabel"></b><input id="depth" type="range" min="1" max="16" value="4"></label>
+</div>
+<div id="curve" class="statgrid" aria-live="polite"></div>
+<div id="depthchart" class="chart"></div>
+<div class="tags"><span><i class="fill"></i>Direct radix construction</span><span><i class="tensor"></i>Fresh-key lower bound</span><span class="tip">Vertical axis in powers of two</span></div>
+<p class="dynamic" id="theoryNote"></p>
+<p class="small muted">These are counts for one transform. The theorem assumes one private ring product between two authenticated linear transforms, one incoming tag, and access to new key images through switches. More layers can increase the modulus width of the direct construction. The two-stage AWS implementation uses a different factorization at depth four. See the mathematical supplement, Sections 2–3.</p>
+</section>
+<footer>
+<p>Measured on one pinned AMD EPYC 9R05 core of an EC2 m8azn.24xlarge in us-east-1. Go 1.24.4 and Lattigo v6.1.0. Each process averages the two server CPU times and divides by active slots before the median across trials. Setup, client work, checks and transport are outside the server timers.</p>
+<p>Tensor and Interval timings come from our implementations. The two-stage runs use independent keys. The other schemes use their own evaluation-key assumptions. The statistical bounds in the archive concern arithmetic correctness. All data needed for this viewer are embedded in this file.</p>
+</footer>
+<noscript>Open the file in a browser with JavaScript enabled, or read the accompanying CSV.</noscript>
+</main>
+<script>
+"use strict";
+const data=@@DATA@@;
+const node=id=>document.getElementById(id);
+const cases={
+ memory:{
+ title:'Multiplying an existing memory',
+ desc:'One bounded memory and one prepared encrypted vector enter the multiplication. The result can feed the next multiplication. C1 uses alternating types or stores both types.',
+ list:['restored','c1a','c1b','c1pair','c2','interval-signed'],
+ metrics:['mul','ready','ms']
+ },
+ initial:{
+ title:'From encrypted inputs to output shares',
+ desc:'Each server loads y, multiplies by x and releases shares of xy modulo 257. All rows preserve a reusable memory. The input metric counts both vectors per recipient.',
+ list:['first','compact','reusable-input','restored','load-a','load-b','load-pair','c1a','c2'],
+ metrics:['program','batch','input','material','slotsetup','client','fresh','setup','public','rss']
+ },
+ words:{
+ title:'Comparing unsigned 16-bit words',
+ desc:'All 65,536 slots are active. The threshold rows use one public threshold. The private rows encrypt predicates for both words. Each row returns shares and preserves a memory wire.',
+ list:['public','known-query','private','private-compact'],
+ metrics:['program','batch','input','material','slotsetup','client','fresh','setup','public','rss']
+ }
+};
+const title={
+ restored:'Separate load',first:'Fused load',compact:'Fused, compact', 'reusable-input':'Fused, universal key',
+ c1a:'Tensor C1 · A → B', c1b:'Tensor C1 · B → A', c1pair:'Tensor C1 · both',c2:'Tensor C2',
+ 'load-a':'C1 · assigned A → B','load-b':'C1 · assigned B → A','load-pair':'C1 · assigned both',
+ 'interval-signed':'Interval · signed',public:'Threshold · direct','known-query':'Threshold · compact',
+ private:'Private pair · direct','private-compact':'Private pair · compact'
+};
+const metrics={
+ mul:['Server µs / slot','µs/slot',r=>r.mul_us],
+ ready:['Including preparation, µs / slot','µs/slot',r=>r.mul_ready_us],
+ ms:['Server ms / full batch','ms',r=>r.mul_us*r.slots/1000],
+ program:['Server µs / slot','µs/slot',r=>r.program_us],
+ batch:['Server s / full batch','seconds',r=>r.program_s],
+ input:['Input bytes / slot','B/slot',r=>r.input_B_slot],
+ material:['With setup, bytes / slot','B/slot',r=>r.fresh_B_slot],
+ slotsetup:['Setup µs / slot','µs/slot',r=>r.setup_us],
+ fresh:['All roles, fresh µs / slot','µs/slot',r=>r.fresh_cpu_us],
+ setup:['Setup s / batch','seconds',r=>r.setup_s],
+ client:['Client µs / slot','µs/slot',r=>r.client_us],
+ public:['Public material, MB','MB',r=>r.public_bytes/1e6],
+ rss:['Test process, GiB','GiB',r=>r.peak_kib/1048576]
+};
+const labels={
+ 'first':'This client sends two ciphertexts per vector. The load stays in the split ring until the first product, saving both a return to coefficients and a conversion back into the split ring.',
+ 'restored':'The memory begins and ends in coefficient form. Both directions use four switch layers. A single prepared multiplication uses 290 switches.',
+ 'compact':'Each vector uses one input ciphertext. The server derives the two operands for the use level with a CRT decomposition.',
+ 'reusable-input':'The client can encrypt before the level of use is chosen. The public setup covers each supported level.',
+ 'interval-signed':'Adapted to signed inputs. Preparation constructs a packed operand from separate scalar ciphertexts. The paper’s binary parameter example serves a different task.',
+ 'c1pair':'Both memory types encode the same 162 values. This supports additions between compatible paired states.',
+ 'c2':'The three tensor factors give 495 populated coordinates. The memory representation is the same after every multiplication.',
+ 'private':'Two independent input vectors are expanded into 123 encrypted digit predicates in four CRT branches. The client timer charges both parties.',
+ 'private-compact':'The input uses five CRT branches with compact encryption. Each input vector is expanded into encrypted digit predicates.',
+ public:'The client encrypts all digit thresholds before the public query is chosen. All unsigned 16-bit values appear once.',
+ 'known-query':'The client uses compact ciphertexts for the same query-independent predicate encoding. The server expands the operands.'
+};
+function fmt(v,places=2){return v.toLocaleString('en-US',{minimumFractionDigits:places,maximumFractionDigits:places});}
+function val(v){return fmt(v,v>=10000?0:v>=1000?1:v>=1?2:3);}
+function stat(k,v){return '<div class="stat"><span class="kicker">'+k+'</span><strong>'+v+'</strong></div>';}
+function label(name){return name==='restored'&&view==='memory'?'Full density':title[name];}
+let view='memory',choice='restored';
+function measure(){
+ const spec=cases[view], names=spec.list.filter(n=>data[n]);
+ const metric=node('metric').value,op=metrics[metric][2],base=op(data[choice]);
+ const explain={
+  material:'Each recipient gets the public material, one set of private unit shares and all encrypted inputs once. Counts exclude framing, seeds and outputs.',
+  slotsetup:'The setup timer covers public constants and dealer work for one full batch. Divide by occupied slots.',
+  fresh:'Add setup, client and both servers’ CPU times within each trial before taking the median. This charges setup in full and excludes networking and checks.',
+  client:'Client time includes creating every encrypted input for this program, including all predicates for the comparison.',
+  batch:'Each bar gives CPU seconds for one server to process its own full batch. Batch sizes appear in the selected row’s details.',
+  input:'Each recipient gets all encrypted inputs. Setup material and output shares are separate.'
+ };
+ node('scope').textContent=spec.desc+(explain[metric]?' '+explain[metric]:'');
+ const max=Math.max(...names.map(n=>op(data[n])));
+ let html='<div class="row ticks"><span>Implementation</span><span class="slots">Slots</span><span class="scale">Linear scale</span><span>'+metrics[metric][1]+'</span><span>Ratio</span></div>';
+ for(const name of names){
+  const r=data[name],v=op(r);
+  const cls=name==='interval-signed'?'other':name.startsWith('c1')||name==='c2'||name.startsWith('load-')?'tensor':'';
+  html+='<button type="button" class="row" data-case="'+name+'" aria-pressed="'+(name===choice)+'"><span class="label">'+label(name)+'</span><span class="slots">'+fmt(r.slots,0)+'</span><span class="track"><span class="fill '+cls+'" style="width:'+(100*v/max)+'%"></span></span><b>'+val(v)+'</b><span class="ratio">'+(name===choice?'1×':fmt(v/base,v/base>=100?0:v/base<0.1?3:2)+'×')+'</span></button>';
+ }
+ node('rows').innerHTML=html;
+ node('otherKey').hidden=view!=='memory';
+ node('tensorKey').hidden=view==='words';
+ const r=data[choice],m=view==='memory',col=m?(metric==='ready'?'mul_ready_us':'mul_us'):'program_us';
+ node('detailHeading').textContent=label(choice);
+ node('trialCount').textContent=fmt(r.slots,0)+' slots · '+r.trials+' trials · '+fmt(r.q_bits,0)+'-bit ciphertext modulus';
+ const span=val(r[col+'_min'])+' – '+val(r[col+'_max']);
+ node('detail').innerHTML=stat(metric==='ready'?'CPU with preparation':'CPU per slot',val(r[col])+' µs')+
+ stat('Full batch',fmt(r[col]*r.slots/1e6,3)+' s')+
+ stat('Observed µs range',span)+stat(m?'Switch terms':'Input per batch',m?fmt(r.mul_switches,0):val(r.input_B_slot*r.slots/1e6)+' MB');
+ node('note').textContent=labels[choice]||(choice.startsWith('load-')?'The public input roles let the client supply the memory embedding directly. The product keeps the published operation counts.':'The client sends a typed connector. The load takes the opposite direction from the product.');
+}
+function depth(){
+ const l=Number(node('logN').value),n=2**l;
+ node('depth').max=l;
+ const d=Number(node('depth').value);
+ function counts(k){
+  const w=Math.floor(l/k);
+  const r=Array.from({length:k},(_,i)=>2**(w+(i<l%k?1:0)));
+  const terms=r.map((v,i)=>i===0?v:i===k-1?2*(v-1):2*v-1);
+  return {low:k*n**(1/k),upper:terms.reduce((a,b)=>a+b,0),terms,r};
+ }
+ const c=counts(d);
+ node('sizeLabel').textContent='N = '+fmt(n,0);
+ node('depthLabel').textContent='D = '+d;
+ node('curve').innerHTML=stat('Fresh-key minimum','≥ '+fmt(Math.ceil(c.low-1e-8),0))+stat('Direct switches',fmt(c.upper,0))+
+ stat('Upper / lower',fmt(c.upper/c.low)+'×')+stat('Occupied slots',fmt(n,0));
+ const px=i=>66+697*(i-1)/(l-1),py=y=>207-178*Math.log2(y)/l;
+ let svg='<svg viewBox="0 0 800 250" role="img" aria-label="Logarithmic plot of the number of switches by allowed depth">';
+ for(let i=0;i<=l;i+=Math.ceil(l/4)){
+  svg+='<path stroke="#e0e6df" d="M64 '+py(2**i)+'H763"/><text x="52" y="'+(py(2**i)+4)+'" text-anchor="end">2^'+i+'</text>';
+ }
+ for(let i=1;i<=l;i+=1){
+  if(i===1||i===l||i===d||i%Math.ceil(l/10)===0)
+   svg+='<text x="'+px(i)+'" y="233" text-anchor="middle">'+i+'</text>';
+ }
+ svg+='<path stroke="#bd6a35" stroke-dasharray="3 4" d="M'+px(d)+' 19V210"/>';
+ for(const kind of ['low','upper']){
+  const color=kind==='low'?'#405d88':'#006e60';
+  const pts=Array.from({length:l},(_,j)=>px(j+1)+','+py(counts(j+1)[kind])).join(' ');
+  svg+='<polyline points="'+pts+'" stroke="'+color+'" fill="none" stroke-width="2.6"/><circle cx="'+px(d)+'" cy="'+py(c[kind])+'" r="5" fill="'+color+'"/>';
+ }
+ node('depthchart').innerHTML=svg+'</svg>';
+ node('theoryNote').textContent='Radices '+c.r.join(' × ')+'. The stages use '+c.terms.join(' + ')+' = '+fmt(c.upper,0)+' switches. The continuous lower bound is D times the D-th root of N.';
+}
+function setView(which){
+ view=which;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+ node('measure').hidden=view==='theory';
+ node('theory').hidden=view!=='theory';
+ if(view==='theory'){depth();return;}
+ const spec=cases[view];
+ choice=spec.list[0];
+ node('question').textContent=spec.title;
+ node('scope').textContent=spec.desc;
+ node('metric').innerHTML=spec.metrics.map(k=>'<option value="'+k+'">'+metrics[k][0]+'</option>').join('');
+ measure();
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+node('rows').addEventListener('click',e=>{
+ const button=e.target.closest('button');
+ if(!button)return;
+ choice=button.dataset.case;
+ measure();
+ node('rows').querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+});
+node('metric').addEventListener('change',measure);
+node('depth').addEventListener('input',depth);
+node('logN').addEventListener('input',depth);
+setView(view);
+</script>
+</html>

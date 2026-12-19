@@ -1,0 +1,653 @@
+% Companion to Full-Density SIMD for Homomorphic Secret Sharing.
+% Generate numbers.tex with present.py. Compile twice with pdflatex.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1.04in,top=.92in,bottom=.96in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs}
+\usepackage{xcolor,hyperref}
+\definecolor{ink}{RGB}{16,62,99}
+\hypersetup{pdftitle={Evaluating Full-Density SIMD for Homomorphic Secret Sharing},
+ pdfauthor={Sunghyeon Jo},colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink}
+\urlstyle{same}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\us}{\ensuremath{\mu\mathrm{s}}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\term}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\datum}[2]{\expandafter\def\csname obs/#1\endcsname{#2}}
+\newcommand{\obs}[2]{\ifcsname obs/#1/#2\endcsname\csname obs/#1/#2\endcsname\else
+   \PackageError{measurements}{Missing observation #1/#2}{}\fi}
+\newcommand{\rel}[3]{\obs{#1/#2}{#3}}
+\input{numbers.tex}
+\newcommand{\speedrow}[2]{#2&\obs{#1}{slots}&\obs{#1}{mul}&\obs{#1}{program}&
+  \obs{#1}{latency}&\obs{#1}{input}\\}
+\newcommand{\costrow}[2]{#2&\obs{#1}{public}&\obs{#1}{units}&\obs{#1}{setup}&
+   \obs{#1}{client}&\obs{#1}{rss}\\}
+\newcommand{\statrow}[2]{#2&\obs{#1}{count}&\obs{#1}{low}&\obs{#1}{program}&\obs{#1}{high}&\obs{#1}{mul}\\}
+\newcommand{\errrow}[2]{#2&\obs{#1}{p}&\obs{#1}{t}&\obs{#1}{inner}&
+  \obs{#1}{outer}&\obs{#1}{reset}&\obs{#1}{bits}\\}
+\newcommand{\wordrow}[2]{#2&\obs{#1}{branches}&\obs{#1}{products}&\obs{#1}{switches}&
+  \obs{#1}{input}&\obs{#1}{client}&\obs{#1}{program}\\}
+\newcommand{\app}[1]{\texttt{#1}}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Evaluating Full-Density SIMD for\\[3pt] Homomorphic Secret Sharing\par}
+\medskip
+Sunghyeon Jo\qquad\today
+\end{center}
+
+\noindent
+A server multiplies a vector of $65{,}536$ authenticated integers by
+an encrypted vector in \textbf{\obs{restored}{mul}\,\us\ per entry}.
+The result has the same bounded representation as the memory operand.
+If the multiplication immediately follows a load, we can omit two
+changes of basis. Loading, multiplying and releasing the answer then
+take \textbf{\obs{first}{program}\,\us\ per entry} together. The servers
+retain a memory wire in both experiments.
+
+We compared the implementations on one core of an AMD EPYC 9R05.
+We implemented both tensor constructions of Kim~\cite{kim} and
+ran the two directions of the first separately. For multiplication
+on prepared memory, the faster direction takes
+$\rel{c1a}{restored}{mul}\times$ as much CPU time per entry as
+our two-stage implementation. Construction~2 takes
+$\rel{c2}{restored}{mul}\times$ as much. The original Tensor paper
+reports operation counts and correctness. The timings here are ours.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{\us\ per slot} & Batch & Input\\
+\cmidrule(lr){3-4}
+Implementation & Slots & Multiply & Program & (s) & (B/slot)\\
+\midrule
+\speedrow{c1a}{Tensor C1, $A\to B$}
+\speedrow{c1b}{Tensor C1, $B\to A$}
+\speedrow{c1pair}{Tensor C1, paired}
+\speedrow{c2}{Tensor C2}
+\speedrow{load-a}{C1, $A\to B$, assigned load}
+\midrule
+\speedrow{restored}{Ours, separate load}
+\speedrow{first}{Ours, fused load}
+\speedrow{compact}{Ours, fused, compact input}
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent
+\textbf{Table 1.} Medians of 20 fresh processes per row.
+Multiply starts with bounded memory and a prepared input.
+Program starts with two encrypted vectors, loads $y$, multiplies by $x$,
+and releases shares of $xy$ modulo 257. Batch gives the CPU time
+averaged over the two servers for that program. Input counts both
+vectors per recipient, rounded to the nearest byte.
+A dash marks an operation absorbed into the program.
+
+\term{Why the first use is cheaper}
+An ordinary multiplication takes memory into the split ring and
+returns the product to the coefficient basis. A load already produces
+a value in the split ring. Keeping it there until it has met $x$
+saves a return trip. We also tested C1 with the role of each input
+known at encryption. The client then encrypts the load in its final
+subring, so the server omits the trace on $y$. Even with this
+specialization, C1 takes $\rel{load-a}{first}{program}\times$
+as much server time per slot for the program. The corresponding
+factor for C2 is $\rel{c2}{first}{program}\times$.
+
+\term{Throughput and latency}
+For a single $162$-entry job the assigned C1 batch takes
+\obs{load-a}{latency}\,s. Filling our ring takes a larger job.
+Our time of \obs{first}{latency}\,s buys $65{,}536$ answers.
+The per-slot improvement describes the cost of processing a full batch.
+
+\newpage
+\section{What is restored after a product?}
+
+Let $\R_m=\Z_m[X]/(X^N+1)$ for $N$ a power of two.
+A pair of local states $u_i=(a_i,b_i)$ represents $z$ under a tag
+key $s$ when $u_1-u_0=(z,sz)$ in $\R_p^2$. The memory encoding is
+$E(y)=\sum_{j=0}^{N-1}y_jX^j$. In particular, an entry bounded by
+$H$ contributes at most $H$ to the coefficient height. For a split
+auxiliary ring $\R_t$, let $F$ be evaluation at its $N$ roots and
+write $W(y)$ for the centered lift of $F^{-1}y$.
+
+In multiplication, the servers transform the memory to an integer
+lift of $W(y)$ and use one base product with an encryption of
+$W(x)$. The product reduces to $F^{-1}(x\odot y)$ modulo $t$.
+An authenticated evaluation transform puts $x\odot y$ in the
+coefficients. A common translation and a centered lift recover the
+small value and its tag in $\R_p$, except at a cut boundary.
+The next multiplication starts at the height of $x\odot y$.
+Each base product consists of two distributed decryptions, one per
+state component.
+
+Boyle, Kohl and Scholl~\cite[Appendix C.4]{bks} already support all
+$N$ slots in a split ring. Agrawal et al.~\cite[Section 2.4]{pcf}
+use this fact for low-degree weak PRFs. When evaluation stays in
+the split representation, the coefficient bound may grow with
+the formal degree even if every slot stays small. Restoring bounded
+coefficients after a product is what lets us use the capacity
+at successive levels.
+
+\term{Two ways to implement the transforms}
+The logarithmic construction factors a quadratic phase into
+three short tables. With one tag key, each restricted multiplication
+uses 26 dense public polynomial multiplications on states,
+$O(\log N)$ switches, one base product and one synchronized reduction.
+Each public multiplication on a state acts on both components.
+The image keys in this implementation require a joint circular
+Ring-LWE assumption. The leveled construction in the companion paper
+assigns fresh keys to the stages and adds identity switches.
+It retains the logarithmic order of growth under decisional Ring-LWE.
+
+At $N=1{,}024$ a reference run of the full fixed-key algorithm
+checked both tags, both decoded vectors and every output. A
+multiplication took \obs{logarithmic}{mul}\,\us\ per slot with
+3,732 switches and a 7,680-bit ciphertext modulus. The corresponding
+count at $N=65{,}536$ is 6,252 by calculation.
+
+\term{The implementation in Table 1}
+For the large ring we arrange the roots in a $256$ by $256$ array.
+Two passes per transform suffice. The forward direction splits
+selected weights into three digits and the reverse direction uses
+four. A multiplication from bounded memory uses 290 switches.
+The fused program needs only the reverse transform with two digits
+and uses 115 switches for the entire program. It has independent
+keys at successive stages. Each of the two passes in a transform
+has one layer of baby steps and one of giant steps. At this depth
+of four, the switch count has optimal order $N^{1/4}$ in the
+linear model of the companion note, Theorems 2 and 3.
+
+\term{Consecutive products}
+Our continuation loads $y$, multiplies by $x$, releases $xy$, and
+multiplies that same memory by a fresh $z$ before releasing $xyz$.
+Across five trials the entire program takes \obs{again}{program}\,\us\
+per slot. The second multiplication takes \obs{again}{mul}\,\us.
+This run uses 405 switches and two reductions.
+
+\newpage
+\section{Input formats and privacy}
+
+A change of key can be part of multiplication itself.
+Write $K_s^\alpha(m)=(m-as+\alpha e,a)$, where $a$ is uniform in
+$\R_q$, $e$ has small coefficients, and $\alpha$ is a unit modulo
+$q$. We omit $\alpha$ when it equals $p$. The phase of $(b,a)$
+under $s$ is $b+as$. For a public key $P=K_s(0)$ set
+$Z(P)=P\rho+p(f_0,f_1)$, with fresh small $\rho,f_0,f_1$.
+All products below are in $\R_q$. An edge joins a source tag
+key $s$ to an independent later key $s'$.
+
+\term{Direct inputs}
+Publish $P=K_s(0)$ and $L=K_s(s')$. For $w=W(x)$ the client sends
+\[
+ C_0=Z_0(P)+(w,0),\qquad C_1=Z_1(P)+wL.
+\]
+The two encryptions of zero use independent randomness. The phases
+are $w+p e_0$ and $s'w+p(e_1+w e_L)$. In particular the phase
+bound must include the error in the public link multiplied by $w$.
+There is no ciphertext preparation on the evaluation path.
+
+\term{Compact inputs}
+To send one ciphertext, use an owner key $z$ and send
+$(b,a)=Z(P_z)+(w,0)$. Partition the prime factors of $q$ into
+products $Q_j$. Write $G_j$ for the corresponding CRT idempotents,
+and $a_j,b_j$ for coefficientwise centered remainders modulo $Q_j$.
+The dealer gives the servers
+\[
+ U_j=K_s(G_jz),\quad V_j=K_s(G_js'),\quad D_j=K_s(G_jzs').
+\]
+The two prepared ciphertexts are
+\[
+ (b,0)+\sum_j a_jU_j,\qquad
+ \sum_j(b_jV_j+a_jD_j).
+\]
+Expansion gives phases $\phi+p e'_0$ and $s'\phi+p e'_1$,
+where $\phi=b+az$. If the use level is known, take $z=s'$ and
+store $U_j=V_j$ once. An independent owner key ordered after
+all tag keys permits use at any supported level. The latter
+variant takes \obs{reusable-input}{program}\,\us\ per slot for the
+fused program. Both send \obs{compact}{input} bytes per slot for two inputs.
+
+\begin{proposition}
+For a fixed public schedule and independent coins, both formats
+give one-server privacy under decisional Ring-LWE for the stated
+secret and error distributions. Uniform bases may be reused across
+different source keys if their indices are distinct within each key.
+\end{proposition}
+\begin{proof}
+The corrupt server's share of each unit is uniform even conditioned
+on the secrets. Sample it and the common seed directly. Replace
+public bodies in topological order, one source key at a time. At
+the current key all earlier bodies have already become uniform.
+Every remaining message encrypted under this key depends only
+on later secrets. This includes the square $s'^2$ in the compact
+format. Sample those secrets. Multiply each Ring-LWE challenge
+pair by its public error scale and add the required message.
+The scaled bases program distinct uniform entries of the common
+pool. Other keys use those entries with known secrets or uniform bodies.
+
+After these replacements, each $P_z$ consists of two independent
+uniform elements. Use them, after scaling by $p^{-1}$ and changing
+sign, as the two bases of an ordinary Ring-LWE challenge with
+secret $\rho$. This replaces one $Z(P_z)$ by a uniform pair.
+Other encryptions use fresh coins with the same public key. The
+argument applies also to $P$ in the direct format. Once each fresh
+encryption has been replaced, all message translations preserve
+uniformity. The server's local computation is postprocessing.
+Expanding the private random tapes from seeds adds the
+corresponding generator advantages.
+\end{proof}
+
+\newpage
+\section{Arithmetic error over a complete program}
+
+The probability below is for a fixed program and admissible inputs
+chosen independently of setup. Secret coefficients have magnitude at
+most one. A difference of two independent $\mathrm{Bin}(21,1/2)$
+samples has variance 10.5 and magnitude at most $\eta=21$.
+We use these bounds on all errors. The ciphertext modulus $q$ has
+29 prime factors and 1,740 bits in every large full-density run.
+
+\begin{lemma}[One translation per polynomial]
+Let two shares in $(\Z/m\Z)^N$ have difference $z\bmod m$.
+Add the same fresh uniform scalar to every coefficient of both
+shares and take centered representatives. The probability that
+their integer difference differs from $z$ is at most
+$\sum_i |z_i|/m$.
+\end{lemma}
+\begin{proof}
+Condition on both shares before drawing the scalar. In coordinate
+$i$, at most $|z_i|$ scalar choices cross the cut. A union bound
+over coordinates suffices. For a sequence of cuts we condition on
+all earlier calls and draw a fresh scalar at each call.
+\end{proof}
+
+For a memory of height $B$, a value and tag lift from modulus $p$
+costs at most $(N+N^2)B/p$. If the ciphertext phase has height
+$F$ with $2F<q$, the outer lift costs at most $N^2BF/q$.
+An ordinary switch uses $F=1+p\eta$. Let $w$ bound the encoded
+input including a possible public complement. The direct tag
+ciphertext and the compact preparation admit the respective bounds
+\begin{align*}
+ F_{\rm dir} &\le Nw+p\eta(2N+1)+p\eta Nw,\\
+ F_{\rm cmp} &\le N\bigl(w+p\eta(2N+1)\bigr)
+                 +2Np\eta\sum_j\lfloor Q_j/2\rfloor .
+\end{align*}
+The second line includes multiplication of the input encryption
+error by the next secret. For a difference of two encrypted predicates
+we charge both input phases. The bridge decomposes the resulting
+ciphertext once.
+
+\term{Summing before the cut}
+When several rotated numerators share a destination key, the
+servers may permute and add the numerators in $\R_q$ and take one
+outer lift. The triangle inequality bounds the displacement by
+the sum of the individual displacements. The final pass uses
+$t$-scaled errors so both coordinates can go directly to the
+auxiliary ring. For several coprime factors $t_j$, take
+$t=\prod_j t_j$ in those keys. The servers join the residues
+locally and charge a single reset $(N+N^2)H/t$ at output height $H$.
+
+\term{A check independent of the planner}
+The Go implementation chooses its schedule before seeing the inputs.
+The accompanying Python program \app{bounds.py} reconstructs the
+split primes, grouping of the ciphertext limbs, switch counts and
+phase bounds from the recorded schedule. It sums the three fractions
+with denominators $p,q,t$ exactly. The release of a bounded result
+contributes $NH/p$. For the continuation the two resets have
+heights 9 and 27 and both releases are charged. For a separate
+load there is an additional reset at height 3.
+
+\newpage
+\section{Parameters, assumptions and machine costs}
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& $\log p$ & $\log t$ & Inner & Outer & Reset & Complete\\
+\midrule
+\errrow{restored}{Separate load}
+\errrow{first}{Fused load}
+\errrow{compact}{Fused, compact}
+\errrow{again}{Two products, both outputs}
+\errrow{public}{Public threshold}
+\errrow{private}{Two encrypted words}
+\errrow{private-compact}{Two words, compact}
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent
+\textbf{Table 2.} The first two columns give bit lengths. An entry
+$e$ in a probability column denotes an upper bound $2^{-e}$
+under ideal uniform translations. The complete column rounds
+only after summing the unrounded fractions. Inner includes the
+final release. Each of these experiments restores memory.
+
+\term{From uniform words to counter mode}
+The implementation uses AES-256 in counter mode for shared
+translations. For an ideal permutation the numbers change only
+slightly. The code checks that the number of accepted 64-bit
+words is below $2^{40}$, even charging a full polynomial per
+translation. Each rejection sampler accepts an independent word
+with probability at least $1/2$. With $B=2^{44}$ independent
+128-bit blocks, the probability of exhausting the blocks is below
+$2^{-512}$ by a binomial tail bound. We can count just the first
+word of each block. The $B$ blocks conditioned on being distinct
+have exactly the distribution of the first $B$ outputs on distinct
+counters of a uniform permutation. Their collision probability
+before conditioning is at most $\binom{B}{2}2^{-128}<2^{-41}$.
+Thus a failure bound $\eps$ for independent words becomes at most
+\[
+             (\eps+2^{-512})/(1-2^{-41}).
+\]
+This stays below $2^{-180}$ for Table~2. For a concrete block
+cipher one must also charge the distinguishing advantage for
+the experiment that tests correctness. That test only needs
+the stream. For privacy, by contrast, the server knows the seed.
+
+\term{Computational assumptions}
+The direct and compact programs use the acyclic construction above.
+Both tensor implementations inherit their own evaluation-key
+assumptions. The 1,747-bit reference width at degree $65{,}536$
+in~\cite[Table 5.2]{guidelines} is for uniform ternary secrets and
+Gaussian errors of standard deviation 3.19. The centered binomial
+law here is different. The reference width at degree $32{,}768$
+is 868 bits. This explains the larger degree for the 1,740-bit
+modulus. The arithmetic exponents in Table~2 concern correctness
+alone.
+
+\term{Hardware}
+We ran the programs serially on logical CPU 4 of one EC2
+\app{m8azn.24xlarge} in \app{us-east-1}, with 96 virtual CPUs,
+one thread per core and 384\,GiB nominal memory. The guest ran
+Ubuntu 24.04.5. The Go 1.24.4 build targets Linux amd64 v3, disables
+cgo and uses Lattigo v6.1.0. We set \app{GOMAXPROCS=1},
+\app{GOGC=30} and \app{GOMEMLIMIT=36GiB}. The harness measures
+process CPU time, including allocation and garbage collection.
+Checks with secret information run outside the role timers.
+
+\newpage
+\section{What the server times include}
+
+In one trial, let $u_i$ be the sum of the CPU times for preparation,
+evaluation and release by server $i$. If the public query requires
+a common computation of duration $c$, we execute it once and charge it
+to each server. For $T$ slots the measured cost is
+$(u_0+u_1+2c)/(2T)$. We take the median across fresh processes.
+All runs verify the reconstructed answer in every slot. We keep
+the two parties in one process to check their value and tag
+differences. We time no network transport.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Implementation & Public MB & Unit MB & Setup s & Client s & Peak GiB\\
+\midrule
+\costrow{c1a}{C1, $A\to B$}
+\costrow{load-a}{C1, assigned load}
+\costrow{c2}{C2}
+\costrow{restored}{Separate load}
+\costrow{first}{Fused load}
+\costrow{compact}{Fused, compact}
+\costrow{again}{Two products}
+\costrow{release}{Output only}
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent
+\textbf{Table 3.} Public is the shared encryption and evaluation
+material. Unit counts private ring elements for one server.
+An element with $L$ limbs uses $8NL$ bytes. These counts exclude
+locally computed tables, seeds and framing. MB denotes $10^6$ bytes.
+Setup includes generation of public constants and dealer work.
+Client includes encryption of all input vectors. Peak is the
+median peak resident memory of the complete testing process.
+
+\term{One full batch with fresh setup}
+Charge each recipient the public data, its private unit shares and both
+inputs. This costs \obs{first}{material} bytes per slot for our fused
+program, \obs{load-a}{material} for assigned C1 and \obs{c2}{material}
+for C2. The larger ring spreads more setup data over many more entries.
+Adding setup, client and both server CPU times within each trial gives
+medians of \obs{first}{fresh}, \obs{load-a}{fresh} and
+\obs{c2}{fresh}\,\us\ per slot in the same order. These sums measure
+work across all roles.
+
+\term{Tensor controls}
+We use the powerful basis and the mixed-radix factorization of
+each cyclotomic ring, with primitive-root coordinates retained
+between transforms. The Gaussian sampler uses a 384-bit integer
+CDF with width 3.2 and support $[-64,64]$. We reproduce the
+operation counts of~\cite[Table 2]{kim} on each multiplication.
+In the original controls both C1 connectors are encrypted and
+the state is refreshed after the corresponding operations.
+The tuned controls translate rounding numerators individually,
+refresh before release and supply only the required connector
+when its type is known. The assigned load uses a scalar unit
+and the memory embedding of $y$. It needs two distributed decryptions
+for the typed load. The paired load needs four. Both preserve
+the original product.
+
+\term{Interval}
+The binary program of Kim et al.~\cite[Section 7.1]{interval}
+uses 32 entries at degree $8{,}192$ with a 175-bit modulus.
+Our implementation spends \obs{interval-bit}{mul}\,\us\ on a
+prepared multiplication and \obs{interval-bit}{ready}\,\us\
+including preparation of the multiplier. The published 60\,\us\
+figure is an estimate from SEAL and HEXL primitive benchmarks.
+For signed inputs, our adaptation uses 128 entries at degree
+$65{,}536$ and a 540-bit modulus. Here the corresponding costs are
+\obs{interval-signed}{mul} and \obs{interval-signed}{ready}\,\us.
+Both versions prepare a packed input from separate scalar ciphertexts.
+
+\newpage
+\section{Where the time goes}
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Program, \us\ per slot} & Multiply\\
+\cmidrule(lr){3-5}
+Implementation & Trials & Min & Median & Max & \us/slot\\
+\midrule
+\statrow{c1a-original}{C1, $A\to B$, original}
+\statrow{c1a}{C1, $A\to B$, tuned}
+\statrow{load-a}{C1, $A\to B$, assigned}
+\statrow{load-b}{C1, $B\to A$, assigned}
+\statrow{load-pair}{C1, paired, assigned}
+\statrow{c2-original}{C2, original}
+\statrow{c2}{C2, tuned}
+\midrule
+\statrow{restored}{Separate load}
+\statrow{portable}{Fused, portable kernels}
+\statrow{switches}{Fused, 110 switches}
+\statrow{first}{Fused, 115 switches}
+\statrow{compact}{Fused, compact}
+\statrow{reusable-input}{Fused, level-independent input}
+\statrow{release}{Output only}
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent
+\textbf{Table 4.} Variation over complete signed programs. No
+samples were discarded. The assigned-load experiment used a separate
+test executable including repeats of the two typed controls.
+The repeated $A\to B$ and $B\to A$ controls took
+\obs{repeat-a}{program} and \obs{repeat-b}{program}\,\us\ per
+slot respectively. Every other row used a common executable.
+
+\term{Hardware acceleration}
+Our amd64 code uses AVX-512 IFMA for tiled changes of RNS basis,
+butterflies and sums of products. A separate kernel handles the
+small odd radices in the tensor transforms. The portable row disables
+our IFMA dispatch in the same executable while keeping the program,
+input format and arithmetic parameters fixed. The ratio of the two
+fused program medians is $\rel{portable}{first}{program}\times$.
+The switch count alone misses a second effect. A different choice
+of baby and giant steps changes how often the implementation must
+convert large polynomials between bases.
+
+\term{Earlier implementation}
+We reran the previous Go implementation three times on the same
+machine using the same shift generator. Its prepared multiplication
+took \obs{old-full}{mul}\,\us\ per slot, and its fused program took
+\obs{old-fused}{program}\,\us. The previous C2 implementation took
+\obs{old-c2}{mul}\,\us\ per prepared multiplication.
+Those differences include algorithm and code changes. All
+cross-construction ratios on the first page use the updated code.
+
+\term{When only output is required}
+If $t\mid p$, each party may reduce its value share into $\R_t$
+and read the evaluation coordinates. A common uniform translation
+before centering the slots costs at most $9N/t$ in arithmetic
+error for a signed product. This is the shallow CRT use case
+of~\cite{bks}. Its \obs{release}{program}\,\us\ result produces
+additive output shares and leaves no bounded authenticated memory.
+
+\newpage
+\section{An application with several multiplications}
+
+For a public threshold $u$ the client encrypts every predicate
+$g_j(d)=[d\ge j]$ for each digit $d$ of its private word.
+The encrypted data are independent of $u$. Scan digits from
+least to most significant. If $b$ represents the comparison of
+the lower digits and $v$ is the next digit of $u$, the update is
+\[
+       b'=1-g_v(d)+(g_v(d)-g_{v+1}(d))b .
+\]
+The coefficient of $b$ is exactly the equality predicate.
+We take $g_0=1$ and $g_{16}=0$ for four-bit digits. Each full
+test uses a random permutation of the entire unsigned 16-bit
+domain with $u=42{,}405$.
+
+\term{Two private inputs}
+For a digit pair $(d,e)$ with radix $r$, the first client encrypts
+$L_j=[d<j]$ for $1\le j<r$. The second encrypts $[e=j]$.
+Put $L_0=0$, $L_r=1$. The servers form
+\[
+ V_j=(1-b)L_j+b L_{j+1},\qquad b'=\sum_{j=0}^{r-1} V_j[e=j].
+\]
+If $d<e$, the selected value is one. If $d=e$ it is $b$.
+Otherwise it is zero. The initial carry is zero, so the first
+digit needs no encrypted selector for $j=0$. Four digits require
+60 predicates from the first client and 63 from the second.
+The test includes random pairs, equalities, both endpoints and
+transitions across the top bit. It verifies all candidates and
+all successive carries. A separate test enumerates every pair
+of four-bit inputs.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& CRT & Base & Switches & Input & Client & Server\\
+& factors & products & & B/slot & s & \us/slot\\
+\midrule
+\wordrow{public}{Public threshold}
+\wordrow{known-query}{Public, compact}
+\wordrow{public-final}{Public, output only}
+\midrule
+\wordrow{private}{Private pair}
+\wordrow{private-compact}{Private, compact}
+\wordrow{private-final}{Private, output only}
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent
+\textbf{Table 5.} All 65,536 comparisons are active.
+Medians cover five trials per public row and three per private row.
+Each row includes the server's query work, preparation, evaluation
+and output. The input counts all digit predicates and all CRT
+factors per recipient. The compact variant changes the input
+format and may change the number of factors needed for correctness.
+
+\term{What the comparison consumes}
+The predicate expansion is substantial. A batch of two private
+words in the direct format needs \obs{private}{inGB}\,GB of client
+data per recipient. In the compact format it needs
+\obs{private-compact}{inGB}\,GB. The client timer covers both
+clients' sets of encryptions. These costs matter when the original data are short
+words or the link has limited bandwidth.
+
+\newpage
+\section{Reading the evidence}
+
+The two-stage implementation and the logarithmic construction solve
+the same mathematical problem with different factorizations.
+The companion note on asymptotics derives a per-slot bound for
+the guarded tensor construction, including the dependence on
+the number of factors. Table~1 above concerns the concrete
+implementations. These comparisons are useful for different
+questions. The first establishes how work scales with the ring
+degree. The second measures what a server spends at a chosen
+parameter set.
+
+\term{Digit width}
+For the public threshold we also exercised compact inputs with
+one-, two- and three-bit digits. The runs took
+\obs{window1}{program}, \obs{window2}{program} and
+\obs{window3}{program}\,\us\ per slot respectively, one trial
+each. Wider digits shorten the sequence of updates at the expense
+of additional client predicates. The four-bit median was
+\obs{known-query}{program}\,\us\ per slot.
+
+\term{A comparison with FHE}
+Kim~\cite[Section 6]{logical} reports a comparison over two BFV
+ciphertexts with plaintext modulus $65{,}537$. The operation takes
+555 seconds for 32,768 active slots on one Apple M4 Max thread.
+It includes the two forward conversions and returns an encrypted
+result. Our Table~5 starts with encrypted digit predicates and
+returns two output shares. The input expansion, output type,
+trust model and hardware all change. We use that work to identify
+the cost of the input and output conversions that a comparison
+benchmark must specify.
+
+\term{Reproduction}
+The directory \app{artifact/matched} contains the Go source,
+assembly, test programs and serialized observations. The script
+\app{measure.py} specifies every command, rotates the starting
+case across trials, and records the order and SHA-256 digests.
+The auxiliary driver \app{assigned.py} reruns both typed products
+in the same executable as the assigned-load variant.
+The verifier \app{report.py} checks the order, hashes, prime
+choices, schedule, error bounds, operation counts, timing
+decomposition and output checks before computing the tables.
+The raw records include both server times. Taking a median of
+each column separately can make the displayed components differ
+slightly from the displayed total.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{bks} E. Boyle, L. Kohl and P. Scholl.
+\href{https://opencryptology.org/2019/129/versions/20190225T182426Z.pdf}{Homomorphic Secret Sharing from Lattices Without FHE}.
+IACR ePrint 2019/129.
+\bibitem{interval} J. Kim, H. Li, H. Lin and Z. Liu.
+\href{https://opencryptology.org/2026/485/versions/20260512T112848Z.pdf}{SIMD HSS and aHMAC from Interval Encoding with Application to One-Bit-Per-Gate Garbling}.
+CRYPTO 2026.
+\bibitem{kim} J. Kim.
+\href{https://opencryptology.org/2026/1569/versions/20261112T231958Z.pdf}{Tensor Encodings for SIMD HSS}.
+IACR ePrint 2026/1569.
+\bibitem{pcf} S. Agrawal, K. Bhushan, G. Couteau and M. Riahinia.
+\href{https://opencryptology.org/2026/3065/versions/20261128T181546Z.pdf}{(Significantly) Faster Post-Quantum Public-Key PCFs for OT}.
+IACR ePrint 2026/3065.
+\bibitem{guidelines} J.-P. Bossuat et al.
+\href{https://doi.org/10.62056/anxra69p1}{Security Guidelines for Implementing Homomorphic Encryption}.
+IACR Communications in Cryptology, 1(4), 2024.
+\bibitem{logical} J. Kim.
+\href{https://opencryptology.org/2026/732/versions/20261114T033647Z.pdf}{Faster Logical Operations from Discrete CKKS}.
+IACR ePrint 2026/732.
+\end{thebibliography}
+\endgroup
+\end{document}

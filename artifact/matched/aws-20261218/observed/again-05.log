@@ -1,0 +1,20 @@
+schedule weighted=false first_reverse_digits=2 again=true output_only=false
+data domain=signed minimum=-3 maximum=3 distribution=uniform
+plan op=product engine=dense n=65536 bits=3 window=1 threshold=0 branches=1 blocks=[2 1] q_bits=1740 p_bits=869 t_bits=220 digits=[0 0 0] shared=true per_level=true reverse_digits=4 direct=true
+estimate switches=405 base_products=3 outer=225 public_components=11740 public_bytes=4926210048 input_bytes_per_slot=2784 target=180 certified_bits=182 approx_log2=-182.3717
+backend go=go1.24.4 gomaxprocs=1 shifts=aes256ctr ifma=true audit=true
+step=1 block=1 server=0 forward=false reset=false switches=0 outer=2 eval_s=0.077992444 prep_s=0.000000000
+step=1 block=1 server=1 forward=false reset=false switches=0 outer=2 eval_s=0.055032157 prep_s=0.000000000
+step=2 block=1 server=0 forward=false reset=true switches=115 outer=65 eval_s=3.610815666 prep_s=0.000000000
+step=2 block=1 server=1 forward=false reset=true switches=115 outer=65 eval_s=3.593261651 prep_s=0.000000000
+release number=1 server=0 time_s=0.038913661
+release number=1 server=1 time_s=0.038676002
+step=3 block=2 server=0 forward=true reset=true switches=290 outer=158 eval_s=11.103160530 prep_s=0.000000000
+step=3 block=2 server=1 forward=true reset=true switches=290 outer=158 eval_s=10.224332751 prep_s=0.000000000
+release number=2 server=0 time_s=0.040479462
+release number=2 server=1 time_s=0.040494052
+cost dd=411 switches=405 ct_share=822 outer=225 public_components=11740 scalar_components=64 prep_scalings=0 inner=398 resets=2 refresh=0 public_bytes=4926210048 units_per_server_B=15728640
+server id=0 evaluation_s=14.791968640 preparation_s=0.000000000 release_s=0.079393123
+server id=1 evaluation_s=13.872626559 preparation_s=0.000000000 release_s=0.079170054
+summary setup_s=17.275661926 constants_s=9.726901537 dealer_s=7.548760389 client_s=0.287338517 common_s=0.000000000 audit_s=0.668437145 us_per_slot=219.903247 wall_s=47.064028 peak_kib=20684684
+verified slots=65536 ones=795 internal_tags=224 boundaries=3 modulus=257 ok=1

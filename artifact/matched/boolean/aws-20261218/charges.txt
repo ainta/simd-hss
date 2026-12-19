@@ -1,0 +1,9 @@
+bks n=8192 slots=1 p=74 q=161 dd=4 bits=60.37 program=40.37 certified=1 message=60.58 noise=63.29 release=160.99
+interval n=8192 slots=32 p=84 q=175 dd=10 bits=60.07 program=40.07 certified=1 message=60.22 noise=63.42 release=169.99
+ca n=12800 slots=100 p=96 q=192 dd=11 bits=63.19 program=43.19 certified=1 message=66.52 noise=63.34 release=185.35
+cb n=12800 slots=100 p=96 q=192 dd=14 bits=62.84 program=42.84 certified=1 message=65.88 noise=63.03 release=185.35
+paired n=12800 slots=100 p=96 q=192 dd=25 bits=62.01 program=42.01 certified=1 message=65.16 noise=62.18 release=185.35
+tensor n=9072 slots=198 p=102 q=204 dd=31 bits=60.27 program=40.27 certified=1 message=62.61 noise=60.59 release=196.37
+fixed n=32768 slots=32768 p=420 q=840 dd=270 bits=60.78 program=40.78 certified=1 inner=74.10 outer=73.01 reset=60.78 release=164.99
+leveled n=32768 slots=32768 p=420 q=840 dd=282 bits=60.78 program=40.78 certified=1 inner=74.10 outer=73.01 reset=60.78 release=164.99
+crt n=16384 slots=16384 p=141 q=261 dd=4 bits=62.55 program=42.55 certified=1 message=67.10 noise=62.62

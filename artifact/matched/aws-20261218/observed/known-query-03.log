@@ -1,0 +1,20 @@
+schedule weighted=true first_reverse_digits=1 again=false output_only=false
+data domain=unsigned mode=public-threshold
+plan op=compare engine=blocked n=65536 bits=16 window=4 threshold=42405 branches=2 blocks=[4] q_bits=1740 p_bits=884 t_bits=220 digits=[3 4 5 8] shared=true per_level=true reverse_digits=1 direct=false
+estimate switches=168 base_products=14 outer=106 public_components=3064 public_bytes=2447900672 input_bytes_per_slot=55680 target=180 certified_bits=187 approx_log2=-187.9985
+backend go=go1.24.4 gomaxprocs=1 shifts=aes256ctr ifma=true audit=true
+step=1 block=1 server=0 forward=false reset=false switches=0 outer=4 eval_s=0.118035897 prep_s=0.176984873
+step=1 block=1 server=1 forward=false reset=false switches=0 outer=4 eval_s=0.109485314 prep_s=0.158047147
+step=2 block=1 server=0 forward=false reset=false switches=0 outer=4 eval_s=0.169602912 prep_s=0.401467211
+step=2 block=1 server=1 forward=false reset=false switches=0 outer=4 eval_s=0.166950771 prep_s=0.400405112
+step=3 block=1 server=0 forward=false reset=false switches=0 outer=4 eval_s=0.169930660 prep_s=0.489236679
+step=3 block=1 server=1 forward=false reset=false switches=0 outer=4 eval_s=0.167760700 prep_s=0.487212385
+step=4 block=1 server=0 forward=false reset=true switches=168 outer=94 eval_s=6.393295638 prep_s=0.736736472
+step=4 block=1 server=1 forward=false reset=true switches=168 outer=94 eval_s=5.487198641 prep_s=0.736829002
+release number=1 server=0 time_s=0.040527012
+release number=1 server=1 time_s=0.038883902
+cost dd=196 switches=168 ct_share=392 outer=106 public_components=3064 scalar_components=0 prep_scalings=222 inner=140 resets=1 refresh=0 public_bytes=2447900672 units_per_server_B=78643200
+server id=0 evaluation_s=6.850865107 preparation_s=1.804425235 release_s=0.040527012
+server id=1 evaluation_s=5.931395426 preparation_s=1.782493646 release_s=0.038883902
+summary setup_s=9.195288375 constants_s=5.048549581 dealer_s=4.146738794 client_s=5.716539464 common_s=0.092187928 audit_s=0.350310550 us_per_slot=126.899461 wall_s=31.808167 peak_kib=15466220
+verified slots=65536 ones=42405 internal_tags=98 boundaries=4 modulus=257 ok=1

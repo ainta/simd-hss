@@ -1,0 +1,648 @@
+% Standalone note. Compile twice with pdflatex.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1.04in,top=.94in,bottom=.96in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs}
+\usepackage{xcolor,hyperref}
+\definecolor{ink}{RGB}{16,62,99}
+\hypersetup{pdftitle={The amortized cost of full-density SIMD for HSS},pdfauthor={Sunghyeon Jo},
+ colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink}
+\urlstyle{same}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathcal R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\term}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries The amortized cost of full-density SIMD for HSS\par}
+\medskip
+Sunghyeon Jo\qquad\today
+\end{center}
+
+\noindent
+How much work is needed to return a packed product to the representation
+expected by the next multiplication? In a ring of degree $N$, the
+full-density construction~\cite{full} returns $N$ bounded integer
+products using one base product, $O(\log N)$ authenticated switches
+and one synchronized reduction. We prove that each change of basis requires
+$\Omega(\log N)$ switches in this interface. With at most $D$
+successive switch layers per direction, the optimal count is
+$\Theta(DN^{1/D})$ for $1\le D\le\log_2 N$. The argument permits
+arbitrary linear images of a key and reuse of intermediate tags.
+
+\section{Cost per occupied slot}
+
+Consider multiplication of an authenticated memory by a prepared
+encrypted input. Write $T$ for the number of independent entries,
+$A$ for the number of authenticated automorphisms or switch terms,
+and $C$ for the number of public ring multiplications on states.
+We charge a base product as two distributed decryptions. Each switch
+term takes one distributed decryption. The two-server schemes
+use different key images and arithmetic, so equal counts need not
+give equal running times.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+Scheme & $T$ & Base products & $A$ & $C$\\
+\midrule
+Interval~\cite{interval} & $\Theta(\sqrt N)$ & 1 & $O(\log N)$ & $O(1)$\\
+Tensor C1, typed~\cite{kim} & $\Theta(\sqrt N)$ & 1 & $O(\log N)$ & 1\\
+Tensor C1, paired & $\Theta(\sqrt N)$ & 2 & $O(\log N)$ & 2\\
+Tensor C2~\cite{kim} & $N^{1-o(1)}$ & 1 & $\Theta(kN^{1/(2k)})$ & $\Theta(kN^{1/k})$\\
+\midrule
+Full density, logarithmic & $N$ & 1 & $\Theta(\log N)$ & $O(\log N)$\\
+Full density, two stages & $N$ & 1 & $\Theta(N^{1/4})$ & $O(\sqrt N)$\\
+Full density, $D$ passes & $N$ & 1 & $\Theta(DN^{1/D})$ & $O(DN^{1/D})$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The C2 row is for the guarded sets and balanced factor degrees of
+Kim's Theorem~5, with fixed $k$. The matching order for $C$ follows
+from Theorem~\ref{thm:support} below. It counts terms of the specified
+algorithm. A constant supported on one tensor factor can be cheaper
+than a generic dense multiplier. The logarithmic algorithm uses only 26 dense
+public polynomial products on states with a fixed key.
+
+\term{Normalization}
+In the rows with one base product, put $W=N(1+A)/T$.
+This measures the ring dimension processed per independent entry
+by the base product and switches, up to a constant. In particular,
+the number of ciphertext--share products per entry is $(4+2A)/T$.
+The logarithmic construction gives $W=O(\log N)$. If a ring operation costs
+$O(N\log N)$ coefficient operations, the total online work
+including public products is $O(\log^2 N)$ per slot. The corresponding
+upper bounds are $\widetilde O(\sqrt N)$ for Interval and C1 and
+$N^{1/k+o(1)}$ for the C2 schedule with fixed $k$. This accounting
+counts operations on coefficients. It excludes the bit cost of each
+operation, key generation and input preparation.
+
+\term{Why the distinction from near-linear packing matters}
+Kim's C2 slots are monomials in the product. Even an unrestricted
+decoder of this product leaves a superpolylogarithmic loss in
+coefficients per slot (Theorem~\ref{thm:monomial}). With the published
+guard intervals and automorphism depth at most $2k+1$, we also get
+$W\ge 2^{\sqrt{2\log_2 N+1}-1}$. Both statements allow $k$ to vary.
+
+\newpage
+\section{How many switches does full density require?}\label{sec:lower}
+
+Work over a field $K$ of odd characteristic containing a primitive
+$2N$th root $\psi$, for $N$ a power of two. We apply this analysis
+to the logical transforms modulo a prime divisor of the auxiliary
+modulus. Identify $\R=K[X]/(X^N+1)$ with $K^N$ by evaluation.
+Write $w(z)$ for the number of roots at which $z$ is nonzero.
+A monomial has weight $N$. A primitive idempotent has weight one.
+
+\term{The switch model}
+An authenticated state gives $z$ and $sz$ as formal differences.
+The secret $s$ ranges over a full ring. Keys may be the same
+or independent. Within a transform, allow arbitrary public linear
+maps and reuse of all intermediates. A switch on a value $v$
+already authenticated under a full key gives $vL(s')$ for a
+public linear map $L$. Obtaining another image costs another
+switch. This includes projections, and several images may be
+combined to construct a single tag. These are the only sources of
+new key dependence. Values passed to a switch are key independent.
+We count dependency layers of switches, with local maps free.
+We analyze the homogeneous part of the circuit. Subtracting the
+run on zero removes input-independent states because each switch
+is linear in its value for fixed keys.
+
+\begin{lemma}[Growth of a tag]\label{lem:growth}
+If a transform uses $a_i$ switches in layer $i$, then for each input $z$
+and authenticated output $v$,
+\[
+   w(v)\le w(z)\prod_{i=1}^D(1+a_i).
+\]
+If each layer consumes tags under the previous key and makes all
+output tags under a fresh independent key, the factors can be $a_i$.
+\end{lemma}
+\begin{proof}
+Fix $z$ and take the span of the available linear forms in the
+secret coordinates. Initially its dimension is $w(z)$, since
+in evaluation coordinates the tag is $(s_j z_j)_j$. Any available
+tag on $u$ requires $w(u)$ independent forms. Thus, if the current
+dimension is $r$, a switch returns at most $r$ new forms, regardless
+of $L$. All switches in a layer use the previous span. Keeping the
+old forms gives dimension at most $(1+a_i)r$. With a fresh key,
+project onto its coordinates. The old forms vanish there, and only
+$a_i r$ dimensions remain for the new tags.
+\end{proof}
+
+\begin{theorem}[One product at full density]\label{thm:full}
+Put $E(y)=\sum_{i<N}y_iX^i$. Suppose a linear transform $V$ on memory,
+a prepared input $U(x)$ and a linear transform $P$ on the product give
+\[
+       P\big(U(x)V(E(y))\big)=E(x\odot y).
+\]
+If $V$ starts from the one authenticated memory and $P$ from
+the one authenticated product, each separately needs at least
+$\log_2 N$ switches. With at most $D$ layers it needs at least
+$D(N^{1/D}-1)$, or $DN^{1/D}$ for exactly $D$ successive fresh-key layers.
+\end{theorem}
+\begin{proof}
+The $N$ products on $(e_i,e_i)$ map to the basis $X^i$, so $P$ is
+invertible. All off-diagonal products vanish. The diagonal products
+therefore have disjoint nonempty supports and each occupies just
+one root. Consequently $V(X^i)$ occupies precisely that root, since
+any other root would give a nonzero cross product. Applying $P$
+to one diagonal product raises weight from one to $N$. Every
+primitive idempotent has all $N$ coefficients nonzero by Fourier
+inversion. Applying $V$ to one therefore also raises weight from
+one to $N$. Linearity permits this test on the span of the basis
+inputs. Now apply Lemma~\ref{lem:growth}, $1+a\le2^a$ and AM--GM.
+\end{proof}
+
+\newpage
+\section{A matching construction at each depth}\label{sec:upper}
+
+\begin{theorem}\label{thm:depth}
+For any $1\le D\le\log_2 N$ there are transforms for
+Theorem~\ref{thm:full} with $D$ fresh-key layers each and
+$O(DN^{1/D})$ switches and public polynomial products per transform.
+Thus $\Theta(DN^{1/D})$ switches suffice and are necessary at
+depth at most $D$, even allowing key reuse.
+\end{theorem}
+\begin{proof}
+Write $N=\prod_{i=1}^D r_i$ with each $r_i$ a power of two at
+least two. Set $B_i=\prod_{h\le i}r_h$ and $B_0=1$.
+Index the roots $\psi^a$ by tuples $0\le d_i<r_i$ via
+\[
+ a=(-1)^{d_D}5^{\lfloor d_D/2\rfloor+
+           \sum_{i<D}d_i N/(2B_i)}\pmod{2N},\qquad
+ J(a)=\sum_{i=1}^D B_{i-1}d_i .
+\]
+These are bijections onto the odd residues and coefficient indices,
+respectively. Indeed $5$ generates the subgroup congruent to $1$
+modulo $4$, of order $N/2$. The digits in its exponent are read
+from high to low. Write $d_i(a)$ for the $i$th digit of $a$.
+
+To extract coefficients from evaluations, apply the matrices
+$M_1,\ldots,M_D$ in order, where
+\[
+ (M_i)_{a,u}=r_i^{-1}\psi^{-B_{i-1}u d_i(a)}
+     \mathbf 1[d_j(a)=d_j(u)\text{ for every }j\ne i].
+\]
+There is one path from root $u$ to root $a$. Before step $i$ only
+earlier digits have changed, so its current label is congruent
+to $u$ modulo $2N/B_{i-1}$. Multiplying the weights gives
+$N^{-1}\psi^{-uJ(a)}$, the required inverse Fourier coefficient.
+For fixed other digits the $r_i$ scaled labels $B_{i-1}u$
+are one coset of $(2N/r_i)\mathbb Z$ modulo $2N$. For $i<D$,
+$5^{N/(2B_i)}$ generates the units congruent to $1$ modulo
+$2N/B_i$. Its first $r_i$ powers exhaust these residues modulo
+$2N/B_{i-1}$. For $i=D$ the signs and powers of $5$ exhaust
+the odd residues modulo $2r_D$. Fourier orthogonality thus inverts
+each layer by transposition, negation of exponents and omission of
+the factor $r_i^{-1}$.
+
+For each distinct $g=u/a$ on a layer, rotate by
+$\sigma_g(X)=X^g$ and multiply by a public polynomial whose
+value at root $a$ is $(M_i)_{a,ag}$. Add the results. Each rotation
+uses one switch into a common fresh key, including the identity.
+For $i<D$ the ratios are powers of $5^{N/(2B_i)}$ with exponents
+of magnitude below $r_i$. The last layer uses $\pm 5^e$ for
+$|e|<r_D/2$. Each layer therefore costs at most $2r_i$ terms,
+also in reverse. Choose the $\log_2 r_i$ to differ by at most one.
+For the lower bound, $N^{1/D}\ge2$ in Theorem~\ref{thm:full}.
+\end{proof}
+
+\term{Width of the integer lift}
+Lift each diagonal polynomial coefficientwise to magnitude at most
+$\lfloor t/2\rfloor$. Each pass increases height by at most $r_iNt$,
+so a transform costs a factor at most $N(Nt)^D$. For constant $D$
+this retains the asymptotic modulus width of~\cite{full}. At growing
+depth it can cost a factor $D$ in bit length. The short-table method
+in~\cite{full} attains logarithmic switches with only 26 dense public
+products and the smaller width.
+
+\term{Four layers}
+At $N=65{,}536$ the four radices $16$ use $16+31+31+30=108$
+switches per direction against a fresh-key bound of $64$.
+The timed algorithm instead factors two matrix passes into two
+switch layers each. This also attains the optimal $N^{1/4}$ order
+and limits the number of lifted weights on a path to two.
+
+\newpage
+\section{What nearly linear occupancy costs}\label{sec:occupancy}
+
+The statement $T=N^{1-o(1)}$ permits quite different amortized costs.
+For instance $T=N/\log N$ would leave a logarithmic overhead for
+each dense ring element. We first ask if the monomial representation
+in Construction~2 of Kim~\cite[Eq.~(11)]{kim} can attain this density
+by improving the exponent sets.
+
+\begin{theorem}[A common monomial encoding]\label{thm:monomial}
+Let $N=\varphi(M)$ and let the two operands encode slot $i$ by
+the same monomial $X^{a_i}$ in the $M$th cyclotomic ring. Suppose
+one product determines the coordinatewise products, even just
+on pairs of unit vectors. For every fixed $0<\beta<1/6$ and
+all sufficiently large $N$,
+\[
+                \frac{N}{T}\ \ge\ \exp((\log N)^\beta).
+\]
+This holds for arbitrary exponent sets and arbitrary decoders of
+that product, independently of the number of tensor factors.
+\end{theorem}
+\begin{proof}
+Take representatives $0\le a_i<M$. They must be distinct.
+If $a_i+a_j=2a_h$ for $i\ne j$, then $(e_i,e_j)$ and $(e_h,e_h)$
+supply identical ring products and require different answers.
+Thus the exponents form a set without nontrivial three-term
+arithmetic progressions. By Raghavan~\cite[Theorem~1.4]{rag},
+\[
+       T\le M\exp\bigl(-(\log M)^{1/6-o(1)}\bigr).
+\]
+If $M$ has $s$ distinct prime divisors, its $i$th smallest is at
+least $i+1$. Hence $M/N=\prod_{p\mid M}p/(p-1)\le s+1\le
+1+\log_2 M$. This factor is absorbed by the loss in the exponent.
+For Kim's tensor basis, use $X_i=X^{M/m_i}$, so every slot is one
+monomial as required.
+\end{proof}
+
+The earlier quantitative bounds of Kelley and Meka~\cite{km}
+and Bloom and Sisask~\cite{bs} already imply a superpolylogarithmic
+loss. For the guarded construction one can apply the progression
+bound directly at length $N$. Map $(a_i)_i$ to
+$\sum_i a_i\prod_{j<i} n_j$. Since $a_i<n_i/2$, adding two indices
+causes no carry, and a progression would be a progression in every
+factor.
+
+\term{Encrypted inputs}
+An uncompressed ciphertext of two degree-$N$ polynomials occupies
+$2N/T$ coefficients per slot. This number already grows faster
+than every fixed power of $\log N$ for the common monomial layout.
+The leveled scheme of~\cite{full} sends two coefficients per slot
+per recipient, independently of the number of uses. The fixed-key
+scheme sends four. With a power-of-two modulus these costs are
+$2\log_2 q$ and $4\log_2 q$ bits respectively. Public evaluation
+material is separate. The leveled scheme uses $O(d\log N)$ ring
+elements for padded depth $d$.
+
+\term{Scope}
+The bound concerns the encoding on the two sides of the product.
+It allows changes to the decoder, depth and guard intervals. It
+does not cover two unrelated monomial layouts, or a slot represented
+by a polynomial with many terms. In our multiplication, one slot
+uses a primitive idempotent in the split ring, with all $N$
+coefficients nonzero. Thus the collision argument has no such
+pair of equal products.
+
+\newpage
+\section{Why returning to coefficients matters}\label{sec:height}
+
+Boyle, Kohl and Scholl~\cite[Remark~6]{bks} already obtained $N$
+slots by keeping the values in a split ring. Kim et al.~\cite[p.~3]{interval}
+and Agrawal et al.~\cite[Section~2.4]{pcf} discuss the degree dependence
+of the resulting height bound. A small example shows why a better
+analysis alone cannot remove it for ordinary integer lifts.
+
+Write $R=\mathbb Z[X]/(X^N+1)$ with $N$ a power of two. Suppose
+$R/tR$ splits into $N$ copies of $\mathbb Z/t\mathbb Z$ by evaluation.
+Let $\|z\|_\infty$ be the largest absolute coefficient of $z$ in $R$.
+Consider a product in $R$ with no reduction modulo $t$ between factors.
+
+\begin{theorem}[Integer heights between reductions]\label{thm:growth}
+Let $z_j\ne0$ in $R$, and suppose $z_j\bmod t$ is supported on
+$s_j$ evaluation coordinates. Then
+\[
+  \boxed{\displaystyle
+  \left\|\prod_{j=1}^\ell z_j\right\|_\infty
+    \ \ge\ N^{-1/2}\, t^{\,\sum_{j=1}^\ell(1-s_j/N)} .}
+\]
+This holds for every choice of the integer lifts, including
+different lifts for different occurrences of the same vector.
+\end{theorem}
+\begin{proof}
+Let $M_j$ be the integer matrix of multiplication by $z_j$.
+Modulo $t$ this matrix factors through $s_j$ coordinates by
+evaluation, multiplication on the support and interpolation.
+Lift both matrices of the factorization to integers. Then
+$M_j=A_jB_j+tC_j$ with $\operatorname{rank}_{\mathbb Q}(A_jB_j)\le s_j$.
+By multilinearity every surviving determinant term chooses at least
+$N-s_j$ columns from $tC_j$. Thus $t^{N-s_j}\mid\det M_j$.
+These determinants are nonzero since $X^N+1$ is irreducible
+over $\mathbb Q$. Their product is the determinant of multiplication
+by $z=\prod_j z_j$. Its columns are signed shifts of $z$.
+Hadamard's inequality gives
+$\prod_j|\det M_j|\le(\sqrt N\|z\|_\infty)^N$.
+\end{proof}
+
+\term{A bounded program}
+Take $\ell$ distinct Boolean inputs, all equal on this instance
+to one coordinate vector. Every product still has slot bound one.
+The required coefficient bit length grows as $\Omega(\ell\log t)$
+for the unreduced lift. Centered input lifts give the matching
+upper bound from $N^{\ell-1}(t/2)^\ell$ when $t\ge N$.
+For $N=8,t=17,\psi=3$, the centered lift of the first coordinate
+has height $8$. The heights after $2,4,8$ factors are $132$,
+$53{,}868$ and $7{,}279{,}286{,}844$.
+
+\term{All entries nonzero}
+For a split odd prime, take the same lift $u$ of $(-1,1,\ldots,1)$
+each time. At least $N-1$ coefficients are nonzero by Fourier
+inversion. By Parseval at the complex roots, some $|u(\zeta)|$
+is at least $\sqrt{N-1}$. Hence
+$\|u^\ell\|_\infty\ge(N-1)^{\ell/2}/N$ while all slots stay signs.
+
+\term{Restoration}
+In~\cite{full} the authenticated state returns to $E(y)$ after
+each step, of height one here. Correctness needs
+$O(\kappa+\log(NHS\eta CJ))$ bits for error $2^{-\kappa}$,
+slot, secret and error bounds $H,S,\eta$, input coefficient $\ell_1$ bound
+$C$ and $J$ calls. The height example concerns a particular
+integer evaluation. It places no restriction on native modular
+arithmetic or methods that change representations.
+
+\newpage
+\section{Can more tensor factors close the gap?}
+
+In Construction~2, $m_i$ is an odd prime power of degree
+$n_i=\varphi(m_i)$, $N=\prod_i n_i$, and $T=\prod_i |A_i|$.
+The guard interval is $A_i\subseteq\{0,\ldots,n_i/2-1\}$.
+Consequently $N/T\ge 2^k$. Each extra factor shortens the
+individual transforms but costs at least a factor two in occupancy.
+
+For the rectangles in~\cite[Eq.~(19)]{kim}, the switch count is
+\[
+ A=1+\sum_{i=1}^k
+ \left(\ell_i+\left\lceil n_i/\ell_i\right\rceil-2\right)
+ \ \ge\ 1+2k(N^{1/(2k)}-1).
+\]
+The inequality follows by arithmetic--geometric mean twice.
+Since $n_i\ge2$, the resulting $W$ is
+$\Omega(k\,2^k N^{1/(2k)})$. Minimizing over $k$ still gives a
+superpolylogarithmic bound. The following argument allows arbitrary
+reuse of intermediate values and does not assume rectangular
+scheduling.
+
+\begin{theorem}[Automorphism depth]\label{thm:rank}
+Let a circuit take one ring product $U(x)V(y)$ to a monomial
+encoding $\sum_{i=1}^T x_i y_i M_i$ in a cyclotomic ring modulo $q$,
+where the conductor is coprime to $q$. Allow addition, multiplication
+by arbitrary public ring constants and ring automorphisms.
+Correctness on the pairs of standard basis inputs suffices.
+If the circuit uses $A$ automorphism gates and at most $D\ge1$ of
+them on any path, then
+\[
+            T\le \min\{2^A,(1+A/D)^D\}.
+\]
+In particular, for the guarded supports of C2 at depth at most
+$2k+1$,
+\[
+             \boxed{\displaystyle W\ge
+             2^{\sqrt{\,2\log_2 N+1\,}-1}.}
+\]
+\end{theorem}
+\begin{proof}
+Every intermediate is a linear combination over the ring of conjugates
+of the input product. Group the automorphism gates by the maximum
+number of such gates on a path ending there, with $a_j$ gates at
+level $j$. A level can enlarge the union of available conjugates by
+at most a factor $1+a_j$. Each gate applies one fixed automorphism
+to a subset of the preceding union. Linear operations introduce no
+new conjugate. The output involves at most $\prod_j(1+a_j)$
+conjugates. This is bounded by $2^A$ and by $(1+A/D)^D$.
+
+Reduce modulo a prime divisor of $q$ and evaluate at a primitive
+root in an extension field. On the input grid $(e_i,e_j)$, each
+conjugate contributes a matrix of rank at most one, since evaluation
+is multiplicative. The required matrix is diagonal with nonzero
+entries $M_i$ evaluated at that root. Its rank is $T$.
+
+Now take $D=2k+1$. From $1+A\ge T^{1/D}$ and $N/T\ge2^k$,
+writing $L=\log_2 N$ gives
+\[
+ \log_2 W\ \ge\ k+\frac{L-k}{2k+1}
+ =\left(k+\tfrac12\right)+\frac{L+1/2}{2(k+1/2)}-1
+ \ \ge\ \sqrt{2L+1}-1 .
+\]
+\end{proof}
+
+\newpage
+\section{How many projector terms survive?}
+
+Kim's projector on one factor keeps the even indices in $2A_i$.
+There is a public multiplication for each nonzero coefficient in
+its conjugate expansion~\cite[Eqs.~(15)--(18)]{kim}. The following
+bound explains why deleting zero coefficients alone does not change
+the asymptotic cost of that schedule.
+
+\begin{theorem}[Support of a coefficient projector]\label{thm:support}
+Let $m=p^e$ for an odd prime $p$, $h=m/p$, $n=(p-1)h$, and
+$\gcd(q,m)=1$. In $\R=(\mathbb Z/q\mathbb Z)[X]/\Phi_m(X)$,
+let $\Pi$ keep a nonempty subset $B$ of the even power-basis
+indices and erase all other coefficients. Write
+$m\Pi=\sum_g c_g \sigma_g$, where $\sigma_g(X)=X^g$ and
+$g\in(\mathbb Z/m\mathbb Z)^\times$. Then at least $n/2$ of
+the $c_g$ are nonzero, even after reduction modulo any prime
+dividing $q$.
+\end{theorem}
+\begin{proof}
+Put $Z=X^h$. For $t=r+ah$ with $0\le r<h$ and $0\le a<p-1$,
+the conductor times the trace dual of $X^t$ is
+$X^{-t}-X^{h-r}$. Indeed the trace of $X^u$ is zero unless $h\mid u$,
+and then equals $-h$ unless $m\mid u$, when it is $n$.
+Pairing the proposed dual with each basis element gives
+$m$ at $t$ and zero elsewhere. Thus
+\[
+ c_g=\sum_{r+ah\in B} X^{(1-g)r}
+              \bigl(Z^{(1-g)a}-Z^{a+g}\bigr).
+\]
+Fix a residue $r$ with at least one selected index and put
+$S=\{a+1:r+ah\in B\}\subseteq\F_p^\times$.
+Every element of $S$ has the same parity in $[1,p-1]$, since $h$
+is odd. Hence $S\cap(-S)=\varnothing$.
+
+Consider $d=1-g\bmod p$ with $d\ne0$. Multiplication by $1-g$
+permutes the residues modulo $h$, so contributions from different
+$r$ occupy disjoint basis columns. In the column for our $r$,
+after removing the common monomial and multiplying by $Z^{1-g}$,
+the sum becomes
+\[
+                \sum_{u\in S} Z^{du}-\sum_{u\in S} Z^u.
+\]
+It vanishes exactly when $dS=S$. The only relation among
+$1,Z,\ldots,Z^{p-1}$ in this column is generated by
+$1+Z+\cdots+Z^{p-1}=0$. The displayed difference has zero
+constant coefficient and its coefficients are $0,1,-1$.
+The argument works also modulo every prime divisor of $q$.
+
+At most one of $d,-d$ can stabilize $S$. At least $(p-1)/2$
+choices of $d$ therefore give a nonzero column. Each such $d$
+differs from $1$, so $g\equiv1-d\pmod p$ has exactly $h$ unit
+lifts modulo $m$. This gives at least $h(p-1)/2$ nonzero terms.
+\end{proof}
+
+\term{Uniqueness}
+The conjugate expansion is unique. Evaluate a putative zero map on
+$1,X,\ldots,X^{n-1}$. The resulting Vandermonde matrix has nodes
+$X^g$. Every difference of distinct nodes is a unit, since
+$\prod_{j=1}^{m-1}(1-X^j)=m$ in the cyclotomic ring and $m$ is
+invertible modulo $q$. Hence all the coefficients of the map
+vanish.
+
+\term{Consequences}
+The published count $C=1+\sum_i s_i$ with
+$s_i=|\{g:c_{i,g}\ne0\}|$ satisfies
+$1+\tfrac12\sum_i n_i\le C\le1+\sum_i n_i$.
+As $\sum_i n_i\ge kN^{1/k}$, for $k\ge2$ this yields
+\[
+ \frac{NC}{T}\ \ge\ \frac{k}{2}2^{k+L/k}\ \ge\ 2^{2\sqrt L}.
+\]
+This bounds the support-based count. It does not require that
+different constant products take the same number of machine cycles.
+
+\newpage
+\section{Scope of the comparison}
+
+\term{Where the switch bound applies}
+Theorem~\ref{thm:full} applies to the exact linear identities on
+differences between the two changes of modulus. Reduce the
+integer identities modulo a split prime dividing $t$. The divisions
+by powers of two are units there. An intermediate may have a
+restricted domain. Lemma~\ref{lem:growth} uses its tag only on
+reachable inputs. The output tag is required before the final
+synchronized lift. A source carrying other independent tags on the
+same value, a call on an unauthenticated value or a nonlinear
+decoder would change the model. In particular, the theorem charges
+no lower bound for a terminal release to additive shares.
+
+\term{Depth and the representation}
+For fixed $k$, Theorem~\ref{thm:rank} applied to the depth-$2k$
+projection before the final halving automorphism gives
+$A\ge2k(T^{1/(2k)}-1)$. In this case the target monomials are
+the doubled indices, so the same rank argument applies.
+For $T=N^{1-o(1)}$, this gives $N^{1/(2k)-o(1)}$ automorphisms.
+At larger depth the general bound is $A\ge\lceil\log_2 T\rceil$.
+The theorem concerns the stated linear decoder of a single product.
+Changing the slot layout, changing the available operations, or
+allowing more automorphism depth changes the comparison.
+
+\term{Full occupancy and repeated evaluation}
+In the full-density construction, a temporary split ring supplies
+the coordinatewise product. A synchronized reduction then returns
+both the value and its tag to a bounded coefficient representation.
+The bound on the next step therefore depends on the current integer
+values even when the program has high formal degree. Section~\ref{sec:height} gives an explicit
+family for which the usual integer lift grows exponentially. Our proof uses this local reduction and
+authenticated maps that can require images of projected secrets.
+Theorem~\ref{thm:rank} concerns only the linear circuit.
+
+\term{Related transforms}
+Cheon, Han and Hhan~\cite{chh} factor a homomorphic Fourier
+transform into sparse layers. Jutla, Manohar and Moshkowich~\cite{ac}
+study the order of the roots for in-place butterflies.
+Gentry et al.~\cite{gll} use group convolutions for matrices with
+the pattern of a Fourier transform. Their multiplicative depth
+counts a different resource. Here a switch layer pays for new
+key-dependent forms, including those needed to authenticate
+permutations of a memory.
+
+\term{Which result has been timed?}
+We exercised the fixed-key logarithmic construction at degree 1,024. The large measurements at degree
+65,536 use the two-stage algorithm with independent tag keys.
+They measure 290 switches per multiplication of an existing memory,
+and 115 for a fused load and first product. The latter omits a
+round trip through the coefficient representation. These are
+different schedules with different intermediate heights.
+
+\term{Checks}
+The program \texttt{projection.py} verifies scaled trace duality,
+checks all 53,609 nonempty even supports for thirteen small conductors,
+and reproduces the three support sizes $54,19,42$ in Kim's
+Table~3. The proof of Theorem~\ref{thm:support} needs no assumption
+about progressions inside the selected subset.
+
+The program \texttt{switching.py} checks both transforms on all basis
+vectors for the 126 ordered radix factorizations of powers of two
+from 4 to 128. It also checks every ordered pair of Kim's 495
+exponents in both the tensor grid and the conductor representation.
+The program \texttt{heights.py} uses exact determinants to check
+Boolean examples over split primes, a prime power and a product
+of primes. It also reproduces the example at $N=8$.
+
+\newpage
+\section{Counting bits}\label{sec:bits}
+
+The degree alone does not determine the cost of a ring operation.
+Let $b$ bound $\lceil\log_2 N\rceil$ and all coefficient widths
+in the logarithmic construction. Cache the public constants and
+key images. Given the common random tape and a prepared input,
+the online arithmetic for a restricted multiplication takes
+\[
+                    O\bigl(b\log(Nb)\log N\bigr)
+              \quad\text{bit operations per occupied slot.}
+\]
+Indeed, pack nonnegative residues in fields of
+$2b+\lceil\log_2 N\rceil+1$ bits. Their ordinary convolution
+fits without carries. One integer product on $O(Nb)$ bits
+suffices~\cite{intmul}. Fold the upper coefficients with a minus
+sign. Reduction by a fixed modulus takes $O(b\log b)$ bit
+operations per coefficient by precomputing a reciprocal to
+$O(b)$ bits, multiplying, and correcting a possible unit error.
+Permutations and centered lifts use linear work in the stored bits
+in a random-access model. There are $O(\log N)$ ring operations.
+The same order covers expected sampling of the shifts from uniform
+bits. The cost of expanding a cryptographic seed is separate.
+
+\term{A common output convention}
+Consider $T$ products, using the next power of two in the
+full-density construction and degree $N'$ in a common monomial
+encoding as in Theorem~\ref{thm:monomial}. Writing one dense output
+polynomial of $b'$-bit coefficients there costs $\Omega(b'N'/T)$
+bits per result. Thus if $b$ is polynomially bounded in $T$ and
+$b/b'$ is at most polylogarithmic in $T$, even this output length
+eventually exceeds the arithmetic upper bound above. This comparison
+assumes explicit, fixed-width polynomial output. It says nothing
+about compressed state or the crossover at practical degrees.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\bibitem{full} S. Jo. \emph{Full-Density SIMD for Homomorphic Secret Sharing}.
+Companion manuscript, Sections 3--8.
+\bibitem{kim} J. Kim.
+\href{https://opencryptology.org/2026/1569/versions/20261112T231958Z.pdf}{Tensor Encodings for SIMD HSS}.
+IACR ePrint 2026/1569, Sections 3--5.
+\bibitem{interval} J. Kim, H. Li, H. Lin and Z. Liu.
+\href{https://opencryptology.org/2026/485/versions/20260512T112848Z.pdf}{SIMD HSS and aHMAC from Interval Encoding with Application to One-Bit-Per-Gate Garbling}.
+CRYPTO 2026.
+\bibitem{bks} E. Boyle, L. Kohl and P. Scholl.
+\href{https://opencryptology.org/2019/129/versions/20190225T182426Z.pdf}{Homomorphic Secret Sharing from Lattices Without FHE}.
+IACR ePrint 2019/129.
+\bibitem{pcf} S. Agrawal, K. Bhushan, G. Couteau and M. Riahinia.
+\href{https://opencryptology.org/2026/3065/versions/20261128T181546Z.pdf}{(Significantly) Faster Post-Quantum Public-Key PCFs for OT}.
+IACR ePrint 2026/3065.
+\bibitem{chh} J.H. Cheon, K. Han and M. Hhan.
+\href{https://opencryptology.org/2018/1073/versions/20190225T180307Z.pdf}{Faster Homomorphic Discrete Fourier Transforms and Improved FHE Bootstrapping}.
+IACR ePrint 2018/1073.
+\bibitem{ac} C.S. Jutla, N. Manohar and G. Moshkowich.
+\href{https://opencryptology.org/2026/2328/versions/20261112T014239Z.pdf}{Automorphism-Compatible NTT and its Application to Homomorphic Encryption}.
+IACR ePrint 2026/2328.
+\bibitem{gll} C. Gentry, Y. Lee, Y. Lee and E. Yang.
+\href{https://opencryptology.org/2026/3253/versions/20261211T164309Z.pdf}{A New Class of Matrices with $O(n\log n)$ Multiplication, and Applications to Homomorphic Encryption}.
+IACR ePrint 2026/3253.
+\bibitem{km} Z. Kelley and R. Meka.
+\href{https://arxiv.org/abs/2302.05537v6}{Strong Bounds for 3-Progressions}.
+arXiv 2302.05537.
+\bibitem{bs} T.F. Bloom and O. Sisask.
+\href{https://arxiv.org/abs/2309.02353v1}{An Improvement to the Kelley--Meka Bounds on Three-Term Arithmetic Progressions}.
+arXiv 2309.02353.
+\bibitem{rag} R. Raghavan.
+\href{https://arxiv.org/abs/2603.27045v3}{Improved Bounds for 3-Progressions}.
+arXiv 2603.27045v3, Theorem 1.4.
+\bibitem{intmul} D. Harvey and J. van der Hoeven.
+\href{https://annals.math.princeton.edu/2021/193-2/p04}{Integer Multiplication in Time $O(n\log n)$}.
+Annals of Mathematics 193(2), 563--617 (2021).
+\end{thebibliography}
+\endgroup
+\end{document}

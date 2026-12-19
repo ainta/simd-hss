@@ -1,0 +1,10 @@
+log n=1024 switches_per_instruction=3732 upper=3732 products=1 dense=26 resets=1
+backend go=go1.24.4 gomaxprocs=1 shifts=aes256ctr ifma=true
+config scheme=log n=1024 slots=1024 t=220 p=3760 q=7680 images=47 input_bytes_per_slot=8192 certified_bits=196
+reference server=0 load_s=10.574027902 product_s=10.500519794
+reference server=1 load_s=10.464670990 product_s=10.492590082
+cost dd=7468 switches=7464 ct_share=14936 outer=7468 public_components=104 scalar_components=0 prep_scalings=0 inner=7828 resets=2 refresh=0 public_bytes=100663296 units_per_server_B=1048576
+server id=0 evaluation_s=21.074547696 preparation_s=0.000000000 release_s=0.004505141
+server id=1 evaluation_s=20.957261072 preparation_s=0.000000000 release_s=0.004564771
+summary setup_s=0.259590878 constants_s=0.056562237 dealer_s=0.203028641 client_s=0.006782202 common_s=0.000000000 audit_s=0.001381370 us_per_slot=20527.772793 wall_s=42.315243 peak_kib=231284
+verified slots=1024 ones=50 internal_tags=0 boundaries=2 modulus=257 ok=1

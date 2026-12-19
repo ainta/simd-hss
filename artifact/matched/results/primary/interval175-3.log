@@ -1,0 +1,14 @@
+backend go=go1.24.4 gomaxprocs=1 shifts=blake2xb
+config scheme=interval175 n=8192 slots=32 t=0 p=84 q=175 limbs=4 bound_target=40
+p 4398046150657 4398045708289
+q 4398046150657 4398045708289 35184371613697 70368743669761
+SETUP constants_s=0.001271900 keygen_s=0.015367270 encrypt_two_s=0.244318920 public_pairs=7 pairs_per_input=64
+instruction server=0 id=0 dd=8 switches=6 ct_share=16 outer=8 public_components=0 scalar_components=2 prep_scalings=62 inner=0 resets=0 refresh=8 prep_s=0.005350610 eval_s=0.019820870
+instruction server=0 id=1 dd=8 switches=6 ct_share=16 outer=8 public_components=0 scalar_components=2 prep_scalings=62 inner=0 resets=0 refresh=8 prep_s=0.005538580 eval_s=0.019842940
+server id=0 total_s=0.051625490 release_s=0.000251060 audit_s=0.000817760
+rounding server=0 extra_shifts=0
+instruction server=1 id=0 dd=8 switches=6 ct_share=16 outer=8 public_components=0 scalar_components=2 prep_scalings=62 inner=0 resets=0 refresh=8 prep_s=0.005329130 eval_s=0.019755400
+instruction server=1 id=1 dd=8 switches=6 ct_share=16 outer=8 public_components=0 scalar_components=2 prep_scalings=62 inner=0 resets=0 refresh=8 prep_s=0.005097640 eval_s=0.019775940
+server id=1 total_s=0.051676330 release_s=0.000251300 audit_s=0.001462260
+rounding server=1 extra_shifts=0
+verified tag_checks=16 coefficients=16384 slot_checks=32 modulus=257 peak_kib=89196 ok=1

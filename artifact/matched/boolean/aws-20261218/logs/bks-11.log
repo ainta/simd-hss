@@ -1,0 +1,14 @@
+binary name=bks go=go1.24.4 gomaxprocs=1 shifts=aes256ctr ifma=true distribution=uniform-bits
+config scheme=bks n=8192 slots=1 t=0 p=74 q=161 limbs=4 bound_target=60
+p 137438822401 137438773249
+q 137438822401 137438773249 8796092858369 17592186028033
+SETUP constants_s=0.001869801 keygen_s=0.003935472 encrypt_two_s=0.006563064 public_pairs=1 pairs_per_input=2
+instruction server=0 id=0 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=0 inner=0 resets=0 refresh=2 prep_s=0.000000000 eval_s=0.000472960
+instruction server=0 id=1 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=0 inner=0 resets=0 refresh=2 prep_s=0.000000000 eval_s=0.000561190
+server id=0 total_s=0.001426901 release_s=0.000129540 audit_s=0.000259881
+rounding server=0 extra_shifts=0
+instruction server=1 id=0 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=0 inner=0 resets=0 refresh=2 prep_s=0.000000000 eval_s=0.000434020
+instruction server=1 id=1 dd=2 switches=0 ct_share=4 outer=2 public_components=0 scalar_components=0 prep_scalings=0 inner=0 resets=0 refresh=2 prep_s=0.000000000 eval_s=0.000418661
+server id=1 total_s=0.001277821 release_s=0.000126260 audit_s=0.000295410
+rounding server=1 extra_shifts=0
+verified tag_checks=2 coefficients=16384 slot_checks=1 modulus=1179649 peak_kib=25684 ok=1
